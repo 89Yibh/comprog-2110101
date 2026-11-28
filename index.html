@@ -217,10 +217,6 @@ td .note{color:var(--muted);overflow-wrap:anywhere}
 <a href="#" data-ch="12"><span class="num">12</span>Class</a>
   </nav>
   <div>
-    <div class="intro">
-      <h1>บทเรียน 13 บท พร้อมโจทย์แบบ grader</h1>
-      <p>เรียงตามหัวข้อของวิชา 2110101 Computer Programming แต่ละบทอธิบาย syntax ทีละเรื่อง ตัวอย่างทุกอันรันจริงด้วย Python และแสดงผลลัพธ์ไว้ ท้ายบทมีแนวคิดที่ใช้บ่อยและลิงก์ไปโจทย์ของบทนั้น</p>
-    </div>
 <article class="lesson" id="ch0" hidden>
 <header><span class="num">บทที่ 0</span><h2>Python Intro</h2></header>
 <p class="lintro">โปรแกรมคือรายการคำสั่งที่ทำงานทีละบรรทัดจากบนลงล่าง บทนี้คือพื้นฐานที่ต้องใช้ทุกข้อ: แสดงผล เขียนคอมเมนต์ และเข้าใจว่า grader ตรวจอย่างไร</p>
@@ -1361,7 +1357,6 @@ function renderList(){
   } else {
     h += '<div class="railtop"><div class="seg" role="group" aria-label="ชุดโจทย์">' +
       Object.keys(SETS).map(s => '<button class="segbtn" data-set="' + s + '" aria-pressed="' + (s === pset) + '">' + SETS[s] + ' <span class="cnt">' + inSet(s).length + '</span></button>').join('') + '</div>';
-    if (pset === 'prof') h += '<p>โจทย์จากไฟล์ของอาจารย์ ตัวอย่างตรงกับในไฟล์ ส่วน test case ซ่อนเขียนเพิ่มเอง</p>';
     h += '<button class="btn" id="startexam">เริ่มสอบจำลอง 90 นาที</button><p>สุ่ม 5 ข้อจากชุดนี้ จับเวลา และรวมคะแนนให้ตอนจบ</p></div>';
     let last = -1;
     inSet(pset).forEach(p => {
@@ -1391,7 +1386,7 @@ function openProblem(id){
   const samples = p.tests.slice(0, 2).map((t, i) =>
     '<div class="sample"><h4>ตัวอย่าง input ' + (i + 1) + '</h4><pre class="mono">' + esc(t.in) + '</pre><h4>ตัวอย่าง output ' + (i + 1) + '</h4><pre class="mono">' + esc(t.out) + '</pre></div>').join('');
   $('pcard').innerHTML = '<div class="phead"><span class="pid">' + p.id + '</span><h2>' + esc(p.title) + '</h2>' +
-    '<span class="meta">บทที่ ' + p.ch + ' ' + esc(CH[p.ch]) + ' · ' + (p.set === 'prof' ? 'ไฟล์ ' + esc(p.id) + '.pdf · ' + p.nsamp + ' ตัวอย่างของอาจารย์ + ' + (p.tests.length - p.nsamp) + ' case เพิ่ม' : 'ระดับ ' + (p.lv === 1 ? 'พื้นฐาน' : 'ประยุกต์') + ' · ' + p.tests.length + ' test case') + '</span></div>' +
+    '</div>' +
     '<div class="spec">' + p.desc + '<h3>ข้อมูลนำเข้า</h3><p>' + p.inp + '</p><h3>ข้อมูลส่งออก</h3><p>' + p.outp + '</p>' +
     (p.files && Object.keys(p.files).length ? '<h3>แฟ้มที่มีให้ตอนตรวจ</h3><p>' + Object.keys(p.files).map(f => '<code>' + esc(f) + '</code>').join(' ') + '</p>' : '') + '</div>' +
     '<div class="samples">' + samples + '</div>' +
