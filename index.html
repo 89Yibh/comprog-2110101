@@ -598,49 +598,130 @@ print([d for d in range(10) if c[d] == 0])</code></pre><div class="xio iout"><sp
 </article>
 <article class="lesson" id="ch6" hidden>
 <header><span class="num">บทที่ 6</span><h2>Function</h2></header>
-<p class="lintro">ฟังก์ชันคือชุดคำสั่งที่ตั้งชื่อไว้ รับข้อมูลเข้า (พารามิเตอร์) แล้วคืนผล (return) ช่วยแบ่งปัญหาใหญ่เป็นชิ้นเล็กที่ทดสอบแยกได้ โจทย์ grader แบบฟังก์ชันตรวจทีละฟังก์ชัน</p>
-<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch6s0">นิยามและเรียกใช้</a></li><li><a href="#" data-sec="ch6s1">return กับ print ต่างกัน</a></li><li><a href="#" data-sec="ch6s2">คืนหลายค่า และคืนค่าความจริง</a></li><li><a href="#" data-sec="ch6s3">return เร็วเพื่อจบทันที</a></li><li><a href="#" data-sec="ch6s4">ตัวแปร local และการส่งค่า</a></li><li><a href="#" data-sec="ch6s5">ฟังก์ชันเรียกฟังก์ชัน</a></li><li><a href="#" data-sec="ch6s6">ฐานสอง และ exec ที่ grader ใช้</a></li><li><a href="#" data-sec="ch6s7">ข้อผิดพลาดที่พบบ่อย</a></li></ol></nav>
-<section class="lsec" id="ch6s0"><h3>1. นิยามและเรียกใช้</h3><div class="ex"><pre class="code"><code>def area(w, h):
+<p class="lintro">ฟังก์ชันคือชุดคำสั่งที่ตั้งชื่อไว้ รับข้อมูลเข้า (พารามิเตอร์) แล้วคืนผล (return) บทนี้อธิบาย def, return และบรรทัด exec(input()) ที่ grader ใช้ตรวจโจทย์แบบฟังก์ชัน ทีละขั้นจนทำแบบฝึกได้</p>
+<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch6s0">ฟังก์ชันคืออะไร: เครื่องรับของแล้วส่งของกลับ</a></li><li><a href="#" data-sec="ch6s1">ลำดับการทำงานเมื่อเรียกฟังก์ชัน</a></li><li><a href="#" data-sec="ch6s2">return กับ print ต่างกันอย่างไร (สำคัญที่สุด)</a></li><li><a href="#" data-sec="ch6s3">exec(input()) คืออะไร: grader ตรวจโจทย์ฟังก์ชันอย่างไร</a></li><li><a href="#" data-sec="ch6s4">ทำไมต้อง return ไม่ใช่ print: ดูจากมุม grader</a></li><li><a href="#" data-sec="ch6s5">ห้ามใช้ input() ในฟังก์ชัน</a></li><li><a href="#" data-sec="ch6s6">ขั้นตอนทำโจทย์ฟังก์ชันให้ผ่าน</a></li><li><a href="#" data-sec="ch6s7">ตัวอย่างทำครบหนึ่งข้อ</a></li><li><a href="#" data-sec="ch6s8">คืนหลายค่า และคืนค่าความจริง</a></li><li><a href="#" data-sec="ch6s9">return เร็วเพื่อจบทันที</a></li><li><a href="#" data-sec="ch6s10">ตัวแปร local และการส่งลิสต์เข้าฟังก์ชัน</a></li><li><a href="#" data-sec="ch6s11">ฟังก์ชันเรียกฟังก์ชัน</a></li><li><a href="#" data-sec="ch6s12">ฐานสองกับฐานอื่น</a></li><li><a href="#" data-sec="ch6s13">ข้อผิดพลาดที่พบบ่อยในโจทย์ฟังก์ชัน</a></li><li><a href="#" data-sec="ch6s14">ลองทำ: ฝึกก่อนเข้าแบบฝึกหัด</a></li></ol></nav>
+<section class="lsec" id="ch6s0"><h3>1. ฟังก์ชันคืออะไร: เครื่องรับของแล้วส่งของกลับ</h3><p>ลองนึกถึงตู้กดน้ำ: ใส่เหรียญเข้าไป (ข้อมูลเข้า) ตู้ทำงานข้างใน แล้วส่งน้ำออกมา (ผลลัพธ์) ฟังก์ชันก็เหมือนกัน</p><pre class="code"><code>def area(w, h):      # 1) ชื่อฟังก์ชัน area รับของ 2 อย่าง ชื่อ w กับ h
+    a = w * h        # 2) ทำงานข้างใน (ต้องย่อหน้า)
+    return a         # 3) ส่งผลกลับไปให้คนเรียก</code></pre><p>ส่วนประกอบที่ต้องมี:</p><ul><li><code>def</code> คำบอก Python ว่า "กำลังสร้างฟังก์ชัน"</li><li>ชื่อฟังก์ชัน เช่น <code>area</code> ต้องตรงกับที่โจทย์กำหนดทุกตัวอักษร</li><li>พารามิเตอร์ในวงเล็บ เช่น <code>(w, h)</code> คือชื่อเรียกของที่ส่งเข้ามา คั่นด้วยจุลภาค ไม่มีก็เว้นว่าง <code>()</code> ได้</li><li><code>:</code> ท้ายบรรทัด แล้วทุกบรรทัดของฟังก์ชันต้องย่อหน้าเข้าไป (4 ช่อง)</li><li><code>return ค่า</code> ส่งผลลัพธ์กลับ</li></ul><p>การ <code>def</code> เป็นแค่การ "สร้าง" ฟังก์ชัน ยังไม่ทำงาน ฟังก์ชันจะทำงานก็ต่อเมื่อถูกเรียก เช่น <code>area(3, 4)</code></p><div class="ex"><pre class="code"><code>def area(w, h):
+    a = w * h
+    return a
+
+print("ยังไม่ได้เรียก area")
+x = area(3, 4)        # เรียก: w = 3, h = 4 ได้ผล 12 กลับมาเก็บใน x
+print(x)
+print(area(2, 5) + 1) # ผลที่คืนมาเอาไปคำนวณต่อได้เลย</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>ยังไม่ได้เรียก area
+12
+11</pre></div></div></section><section class="lsec" id="ch6s1"><h3>2. ลำดับการทำงานเมื่อเรียกฟังก์ชัน</h3><p>เวลาเจอการเรียกฟังก์ชัน Python จะ "กระโดด" เข้าไปทำในฟังก์ชัน พอเจอ <code>return</code> ก็กระโดดกลับมาที่จุดเดิม พร้อมเอาค่าที่ return มาแทนที่การเรียกนั้น</p><div class="ex"><pre class="code"><code>def double(n):
+    print("  เข้ามาใน double, n =", n)
+    return n * 2
+
+print("เริ่ม")
+a = double(5)
+print("ได้กลับมา a =", a)
+b = double(a) + 1
+print("b =", b)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>เริ่ม
+  เข้ามาใน double, n = 5
+ได้กลับมา a = 10
+  เข้ามาใน double, n = 10
+b = 21</pre></div></div><p>ไล่ดูทีละขั้น:</p><ol><li><code>print("เริ่ม")</code> ทำก่อน (บรรทัด <code>def</code> แค่สร้างฟังก์ชันไว้)</li><li><code>double(5)</code>: กระโดดเข้าไป ให้ <code>n = 5</code> พิมพ์บรรทัดในฟังก์ชัน แล้ว <code>return 10</code></li><li>กลับมาที่ <code>a = double(5)</code> ซึ่งตอนนี้เท่ากับ <code>a = 10</code></li><li><code>double(a) + 1</code>: เข้าไปใหม่ด้วย <code>n = 10</code> ได้ 20 กลับมา แล้วบวก 1 เป็น 21</li></ol><p>พารามิเตอร์รับค่าตามลำดับ: <code>area(3, 4)</code> คือ w = 3, h = 4 ถ้าสลับเป็น <code>area(4, 3)</code> ค่าก็สลับตาม</p></section><section class="lsec" id="ch6s2"><h3>3. return กับ print ต่างกันอย่างไร (สำคัญที่สุด)</h3><ul><li><code>print</code> แค่ "แสดง" บนจอ ค่าไม่ได้ถูกส่งกลับไปให้ใคร</li><li><code>return</code> "ส่งค่ากลับ" ให้คนเรียกเอาไปใช้ต่อ แต่ไม่แสดงอะไรบนจอเอง</li><li>ฟังก์ชันที่ไม่มี <code>return</code> จะคืนค่า <code>None</code> (แปลว่า "ไม่มีค่า")</li></ul><div class="ex"><pre class="code"><code>def f_print(x):
+    print(x * 2)
+
+def f_return(x):
+    return x * 2
+
+a = f_print(5)     # พิมพ์ 10 ออกมาตอนนี้ แต่ a ได้ None
+b = f_return(5)    # ไม่พิมพ์อะไร แต่ b ได้ 10
+print("a =", a, " b =", b)
+print(f_return(5) + 1)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>10
+a = None  b = 10
+11</pre></div></div><p>เอาค่าจาก <code>f_print</code> ไปคำนวณต่อจะ error เพราะเป็น <code>None</code></p><div class="ex"><pre class="code"><code>def f_print(x):
+    print(x * 2)
+print(f_print(5) + 1)</code></pre><div class="xio iout"><span>ผลลัพธ์ (error)</span><pre>10
+<span class="err">TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'</span></pre></div></div><p>กฎจำง่าย: โจทย์บอกว่า "คืนค่า" หรือ "return" ให้ใช้ <code>return</code> เสมอ และห้าม print ในฟังก์ชัน คนที่ print คือบรรทัดที่ grader ส่งมา (ดูหัวข้อถัดไป)</p></section><section class="lsec" id="ch6s3"><h3>4. exec(input()) คืออะไร: grader ตรวจโจทย์ฟังก์ชันอย่างไร</h3><p>โจทย์แบบฟังก์ชันจะให้โค้ดตั้งต้นแบบนี้ ท้ายสุดมีบรรทัดที่ห้ามลบ</p><pre class="code"><code>def area(w, h):
+    # เขียนตรงนี้
+
+exec(input().strip())   # ห้ามลบบรรทัดนี้</code></pre><p>แยกอ่านทีละชั้นจากในออกนอก:</p><ol><li><code>input()</code> อ่านข้อมูลหนึ่งบรรทัดที่ grader ป้อนมา ได้เป็น <strong>สตริง</strong> เช่น <code>"print(area(3, 4))"</code></li><li><code>.strip()</code> ตัดช่องว่างหัวท้ายของสตริงนั้น</li><li><code>exec(สตริง)</code> เอาสตริงนั้นมา <strong>รันเป็นโค้ด Python</strong> เหมือนเราพิมพ์บรรทัดนั้นลงไปในโปรแกรมเอง</li></ol><p>ดู <code>exec</code> แยกเดี่ยว ๆ ก่อน:</p><div class="ex"><pre class="code"><code>exec("print(1 + 2)")
+s = "x = 10"
+exec(s)
+print(x * 3)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>3
+30</pre></div></div><p>ทีนี้รวมกัน: grader ป้อนบรรทัด <code>print(area(3, 4))</code> เข้ามา บรรทัดสุดท้ายจึงเท่ากับเขียน <code>print(area(3, 4))</code> ไว้ตรงนั้นพอดี</p><div class="ex"><pre class="code"><code>def area(w, h):
     return w * h
 
-def greet(name):
-    print("Hello", name)
+exec(input().strip())</code></pre><div class="xio iin"><span>input</span><pre>print(area(3, 4))</pre></div><div class="xio iout"><span>ผลลัพธ์</span><pre>12</pre></div></div><p>สรุปการแบ่งหน้าที่:</p><ul><li><strong>เรา</strong> เขียนตัวฟังก์ชันให้ <code>return</code> คำตอบที่ถูก</li><li><strong>grader</strong> ส่งคำสั่งเรียกฟังก์ชันมาทาง input (ส่วนใหญ่มี <code>print(...)</code> ครอบไว้แล้ว) แล้วเทียบสิ่งที่พิมพ์ออกมากับคำตอบ</li><li>แต่ละ test case ส่งคำสั่งต่างกัน เช่น <code>print(area(0, 7))</code> หรือ <code>print(area(2.5, 4))</code> เพื่อทดสอบหลายกรณี</li></ul></section><section class="lsec" id="ch6s4"><h3>5. ทำไมต้อง return ไม่ใช่ print: ดูจากมุม grader</h3><p>grader ส่ง <code>print(area(3, 4))</code> มา ถ้าในฟังก์ชันเรา <code>print</code> แทน <code>return</code> จะเกิดอะไรขึ้น</p><div class="ex"><pre class="code"><code>def area(w, h):
+    print(w * h)      # ผิด: พิมพ์เอง แล้วคืน None
 
-a = area(3, 4)
-print(a, area(2, 5) + 1)
-greet("Nida")</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>12 11
-Hello Nida</pre></div></div><ul><li><code>def ชื่อ(พารามิเตอร์):</code> แล้วย่อหน้าตัวฟังก์ชัน</li><li><code>return ค่า</code> ส่งผลกลับและจบฟังก์ชันทันที คำสั่งหลัง return ในทางเดียวกันจะไม่ทำงาน</li><li>ต้องนิยามฟังก์ชันก่อนบรรทัดที่เรียกใช้</li></ul></section><section class="lsec" id="ch6s1"><h3>2. return กับ print ต่างกัน</h3><p><code>print</code> แค่แสดงบนจอ ผู้เรียกเอาค่าไปใช้ต่อไม่ได้ ฟังก์ชันที่ไม่มี <code>return</code> จะคืน <code>None</code></p><div class="ex"><pre class="code"><code>def f1(x): print(x * 2)
-def f2(x): return x * 2
-a = f1(5)
-b = f2(5)
-print(a, b)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>10
-None 10</pre></div></div><p>โจทย์ส่วนใหญ่ให้ "คืน" ค่า ถ้าใช้ print แทน grader จะเห็น <code>None</code> เพิ่มมาหรือได้คำตอบผิด</p></section><section class="lsec" id="ch6s2"><h3>3. คืนหลายค่า และคืนค่าความจริง</h3><div class="ex"><pre class="code"><code>def min_max(x):
-    return min(x), max(x)      # คืนเป็น tuple
+exec(input().strip())</code></pre><div class="xio iin"><span>input</span><pre>print(area(3, 4))</pre></div><div class="xio iout"><span>ผลลัพธ์</span><pre>12
+None</pre></div></div><p>ได้ 2 บรรทัด: <code>12</code> จาก print ในฟังก์ชัน แล้ว <code>None</code> จาก print ของ grader เพราะฟังก์ชันคืน None คำตอบที่ถูกคือ <code>12</code> บรรทัดเดียว grader จึงให้ผิด</p><p>บางครั้ง grader เอาผลไปคำนวณต่อ เช่น <code>print(area(3, 4) + area(1, 1))</code> ถ้าฟังก์ชันไม่ return จะ error ทันที (<code>None + None</code> บวกกันไม่ได้) ส่วนแบบที่เขียน return ถูกต้องจะได้ผลแบบนี้</p><div class="ex"><pre class="code"><code>def area(w, h):
+    return w * h
 
-lo, hi = min_max([4, 1, 9])
-print(lo, hi)
+exec(input().strip())</code></pre><div class="xio iin"><span>input</span><pre>print(area(3, 4) + area(1, 1))</pre></div><div class="xio iout"><span>ผลลัพธ์</span><pre>13</pre></div></div></section><section class="lsec" id="ch6s5"><h3>6. ห้ามใช้ input() ในฟังก์ชัน</h3><p>ข้อมูลทุกอย่างที่ฟังก์ชันต้องใช้ ส่งเข้ามาทาง <strong>พารามิเตอร์</strong> แล้ว ถ้าเรียก <code>input()</code> ในฟังก์ชันจะไปแย่งอ่านบรรทัดที่ไม่มีอยู่ (หรือเป็นบรรทัดของคนอื่น)</p><div class="ex"><pre class="code"><code>def area(w, h):
+    w = float(input())   # ผิด: ไม่มีบรรทัดให้อ่านแล้ว
+    return w * h
+
+exec(input().strip())</code></pre><div class="xio iin"><span>input</span><pre>print(area(3, 4))</pre></div><div class="xio iout"><span>ผลลัพธ์ (error)</span><pre><span class="err">EOFError: EOF when reading a line</span></pre></div></div><p>ยกเว้นโจทย์ที่สั่งชัดเจนว่าฟังก์ชันนั้นต้องอ่านข้อมูลเอง เช่น <code>read_data()</code> ที่โจทย์ให้มา</p></section><section class="lsec" id="ch6s6"><h3>7. ขั้นตอนทำโจทย์ฟังก์ชันให้ผ่าน</h3><ol><li>อ่านโจทย์หา 3 อย่าง: <strong>ชื่อฟังก์ชัน</strong>, <strong>พารามิเตอร์แต่ละตัวคืออะไร (ชนิดอะไร)</strong>, <strong>ต้องคืนค่าอะไร (ชนิดอะไร)</strong> เช่น คืน int, คืนลิสต์, คืน True/False</li><li>ห้ามแก้ชื่อฟังก์ชันและลำดับพารามิเตอร์ที่โจทย์ให้มา</li><li>เขียนตัวฟังก์ชันโดยใช้แค่พารามิเตอร์ แล้ว <code>return</code> คำตอบ ไม่ print ไม่ input</li><li>ตรวจทุกทางของ if ว่ามี <code>return</code> ครบ ไม่งั้นทางนั้นได้ None</li><li>ห้ามลบหรือแก้บรรทัด <code>exec(input().strip())</code> ท้ายไฟล์ ไม่ต้องเขียนโค้ดเรียกฟังก์ชันเพิ่มเอง</li><li>ทดสอบบนหน้า Grader: ก๊อปคำสั่งจาก "ตัวอย่าง input" ไปใส่ช่อง <strong>Input สำหรับทดลองรัน</strong> แล้วกดปุ่ม <strong>รันกับ input ด้านล่าง</strong> ผลต้องตรงกับตัวอย่าง output ทุกตัวอักษร</li><li>ลองคิด input แปลก ๆ เองด้วย เช่น ลิสต์ว่าง <code>print(mean([]))</code> ค่าติดลบ หรือ 0 ถ้าโจทย์บอกว่าต้องรองรับ</li></ol></section><section class="lsec" id="ch6s7"><h3>8. ตัวอย่างทำครบหนึ่งข้อ</h3><p>โจทย์สมมติ: เขียน <code>grade(score)</code> รับคะแนน 0 ถึง 100 คืนเกรด <code>"A"</code> (80 ขึ้นไป), <code>"B"</code> (70 ถึง 79), <code>"C"</code> (60 ถึง 69), <code>"F"</code> (ต่ำกว่า 60) และ <code>count_pass(scores)</code> รับลิสต์คะแนน คืนจำนวนคนที่ได้เกรดไม่ใช่ F</p><p>ขั้นที่ 1 อ่านโจทย์: <code>grade</code> รับ 1 ตัวเลข คืนสตริง 1 ตัวอักษร ส่วน <code>count_pass</code> รับลิสต์ คืน int</p><p>ขั้นที่ 2 เขียน (สังเกตว่า <code>count_pass</code> เรียกใช้ <code>grade</code> ที่เขียนไว้แล้วได้เลย)</p><div class="ex"><pre class="code"><code>def grade(score):
+    if score &gt;= 80:
+        return "A"
+    elif score &gt;= 70:
+        return "B"
+    elif score &gt;= 60:
+        return "C"
+    else:
+        return "F"
+
+def count_pass(scores):
+    c = 0
+    for s in scores:
+        if grade(s) != "F":
+            c += 1
+    return c
+
+exec(input().strip())</code></pre><div class="xio iin"><span>input</span><pre>print(grade(85), grade(70), grade(59.5), count_pass([90, 40, 65, 59]))</pre></div><div class="xio iout"><span>ผลลัพธ์</span><pre>A B F 2</pre></div></div><p>ขั้นที่ 3 ลองกรณีขอบ: ลิสต์ว่างต้องได้ 0 และคะแนนพอดีขอบอย่าง 80 ต้องได้ A</p><div class="ex"><pre class="code"><code>def grade(score):
+    if score &gt;= 80: return "A"
+    elif score &gt;= 70: return "B"
+    elif score &gt;= 60: return "C"
+    else: return "F"
+
+def count_pass(scores):
+    c = 0
+    for s in scores:
+        if grade(s) != "F": c += 1
+    return c
+
+exec(input().strip())</code></pre><div class="xio iin"><span>input</span><pre>print(count_pass([]), grade(80), grade(79.9))</pre></div><div class="xio iout"><span>ผลลัพธ์</span><pre>0 A B</pre></div></div><p>grader บางข้อส่งมาหลายคำสั่งในบรรทัดเดียวคั่นด้วย <code>;</code> เช่น <code>x = [3, 1]; r = f(x); print(x, r)</code> ซึ่ง exec รันได้ตามปกติ (ใช้ตรวจว่าเราแก้ลิสต์ <code>x</code> เดิมหรือเปล่า)</p></section><section class="lsec" id="ch6s8"><h3>9. คืนหลายค่า และคืนค่าความจริง</h3><div class="ex"><pre class="code"><code>def min_max(x):
+    return min(x), max(x)      # คืน 2 ค่าพร้อมกัน (เป็น tuple)
+
+lo, hi = min_max([4, 1, 9])   # แยกรับ 2 ตัวแปร
+print(lo, hi, min_max([5]))
 
 def is_odd(n):
-    return n % 2 == 1          # ไม่ต้องเขียน if ... return True else return False
-print(is_odd(7), is_odd(4))</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>1 9
-True False</pre></div></div></section><section class="lsec" id="ch6s3"><h3>4. return เร็วเพื่อจบทันที</h3><div class="ex"><pre class="code"><code>def is_prime(n):
-    if n &lt; 2: return False
+    return n % 2 == 1          # คืน True/False ได้ตรง ๆ ไม่ต้อง if
+print(is_odd(7), is_odd(4))</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>1 9 (5, 5)
+True False</pre></div></div></section><section class="lsec" id="ch6s9"><h3>10. return เร็วเพื่อจบทันที</h3><p><code>return</code> จบฟังก์ชันทันที บรรทัดที่เหลือไม่ทำ ใช้แทน break กับ flag ได้</p><div class="ex"><pre class="code"><code>def is_prime(n):
+    if n &lt; 2:
+        return False
     for k in range(2, int(n ** 0.5) + 1):
-        if n % k == 0: return False
-    return True
+        if n % k == 0:
+            return False       # เจอตัวหารลงตัว จบเลย
+    return True                # วนครบไม่เจอ จึงเป็นจำนวนเฉพาะ
 print([n for n in range(20) if is_prime(n)])
 
 def index_of(x, v):
     for i in range(len(x)):
-        if x[i] == v: return i
+        if x[i] == v:
+            return i
     return -1
 print(index_of([5, 6, 7], 7), index_of([5, 6, 7], 9))</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>[2, 3, 5, 7, 11, 13, 17, 19]
-2 -1</pre></div></div><p><code>return</code> ในลูปใช้แทน break + flag ได้ (และออกจากลูปซ้อนได้ทุกชั้นในครั้งเดียว)</p><p>ระวัง: ถ้าเขียน <code>return -1</code> ไว้ในลูป (ย่อหน้าผิด) ฟังก์ชันจะจบตั้งแต่รอบแรก</p></section><section class="lsec" id="ch6s4"><h3>5. ตัวแปร local และการส่งค่า</h3><p>ตัวแปรที่สร้างในฟังก์ชันอยู่แค่ในฟังก์ชัน พารามิเตอร์รับ "ค่า" ที่ส่งมา การ <code>=</code> ใหม่ในฟังก์ชันจึงไม่กระทบตัวแปรข้างนอก</p><div class="ex"><pre class="code"><code>def f(n):
+2 -1</pre></div></div><p>กับดักย่อหน้า: <code>return True</code> ต้องอยู่นอก for (ย่อหน้าเท่ากับ for) ถ้าเผลอย่อหน้าเข้าไปใน for ฟังก์ชันจะคืนค่าตั้งแต่รอบแรก</p><div class="ex"><pre class="code"><code>def is_prime_wrong(n):
+    for k in range(2, n):
+        if n % k == 0:
+            return False
+        return True            # ผิด: อยู่ใน for จึงจบตั้งแต่ k = 2
+print(is_prime_wrong(9), is_prime_wrong(2))</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>True None</pre></div></div><p><code>is_prime_wrong(9)</code> ได้ True (ผิด) และ <code>is_prime_wrong(2)</code> ได้ None เพราะไม่เข้า for เลย</p></section><section class="lsec" id="ch6s10"><h3>11. ตัวแปร local และการส่งลิสต์เข้าฟังก์ชัน</h3><p>ตัวแปรที่สร้างในฟังก์ชันอยู่แค่ในฟังก์ชัน การ <code>=</code> ใหม่ในฟังก์ชันจึงไม่กระทบตัวแปรข้างนอก</p><div class="ex"><pre class="code"><code>def f(n):
     n = n + 1
     t = 99
     return n
 a = 5
-print(f(a), a)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>6 5</pre></div></div><p>แต่ลิสต์ส่งเข้าไปเป็นลิสต์เดียวกัน การแก้ด้วย method หรือ <code>x[i] =</code> จึงเห็นผลข้างนอก</p><div class="ex"><pre class="code"><code>def add_one(x):
+print(f(a), a)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>6 5</pre></div></div><p>แต่ลิสต์ที่ส่งเข้าไปคือลิสต์เดียวกับข้างนอก การแก้ด้วย method หรือ <code>x[i] =</code> จึงเห็นผลข้างนอก</p><div class="ex"><pre class="code"><code>def add_one(x):
     x.append(1)       # แก้ลิสต์เดิม เห็นผลข้างนอก
 def replace(x):
     x = [0, 0]        # แค่ผูกชื่อ x ใหม่ ข้างนอกไม่เปลี่ยน
@@ -651,14 +732,21 @@ add_one(d); print(d)
 replace(d); print(d)
 replace2(d); print(d)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>[5, 1]
 [5, 1]
-[0, 0]</pre></div></div><p>โจทย์มักกำหนดว่า "ห้ามเปลี่ยนลิสต์ที่รับมา" (ให้สร้างใหม่) หรือ "แก้ลิสต์ที่รับมา ไม่ต้องคืนค่า" อ่านให้ดีว่าข้อนั้นต้องการแบบไหน</p></section><section class="lsec" id="ch6s5"><h3>6. ฟังก์ชันเรียกฟังก์ชัน</h3><p>แบ่งงานใหญ่เป็นฟังก์ชันเล็ก แต่ละตัวทำอย่างเดียว แล้วประกอบกัน</p><div class="ex"><pre class="code"><code>def to_sec(h, m, s): return h * 3600 + m * 60 + s
-def to_hms(t): return t // 3600, t % 3600 // 60, t % 60
+[0, 0]</pre></div></div><p>อ่านโจทย์ให้ดีว่าต้องการแบบไหน:</p><ul><li>"คืนลิสต์ใหม่ ห้ามเปลี่ยนลิสต์ที่รับมา" ให้สร้างลิสต์ใหม่ แล้ว <code>return</code> ลิสต์ใหม่</li><li>"แก้ลิสต์ที่รับมา ไม่ต้องคืนค่า" ให้แก้ด้วย <code>x[i] = ...</code>, <code>append</code>, <code>x[:] = ...</code> และไม่ต้อง return</li></ul></section><section class="lsec" id="ch6s11"><h3>12. ฟังก์ชันเรียกฟังก์ชัน</h3><p>แบ่งงานใหญ่เป็นฟังก์ชันเล็ก แต่ละตัวทำอย่างเดียว แล้วประกอบกัน โจทย์อาจารย์หลายข้อให้ฟังก์ชันช่วยมาแล้ว (เช่น <code>is_prime</code>) ให้เรียกใช้ได้เลย</p><div class="ex"><pre class="code"><code>def to_sec(h, m, s):
+    return h * 3600 + m * 60 + s
+
+def to_hms(t):
+    return t // 3600, t % 3600 // 60, t % 60
+
 def diff(h1, m1, s1, h2, m2, s2):
     return to_hms(to_sec(h2, m2, s2) - to_sec(h1, m1, s1))
-print(diff(10, 57, 57, 12, 0, 0))</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>(1, 2, 3)</pre></div></div></section><section class="lsec" id="ch6s6"><h3>7. ฐานสอง และ exec ที่ grader ใช้</h3><div class="ex"><pre class="code"><code>print(bin(10), bin(10)[2:], int("1010", 2), int("ff", 16))
+
+print(diff(10, 57, 57, 12, 0, 0))</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>(1, 2, 3)</pre></div></div></section><section class="lsec" id="ch6s12"><h3>13. ฐานสองกับฐานอื่น</h3><div class="ex"><pre class="code"><code>print(bin(10), bin(10)[2:], int("1010", 2), int("ff", 16))
 print(bin(int("100101", 2) + int("11001", 2))[2:])</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>0b1010 1010 10 255
-111110</pre></div></div><p>grader ส่งคำสั่งมาทาง input แล้ว <code>exec</code> สั่งให้ทำงาน เช่น ถ้าป้อน <code>print(area(3, 4))</code> บรรทัด <code>exec(input().strip())</code> จะเท่ากับเขียน <code>print(area(3, 4))</code> ตรงนั้น</p><div class="ex"><pre class="code"><code>def area(w, h): return w * h
-exec(input().strip())</code></pre><div class="xio iin"><span>input</span><pre>print(area(3, 4))</pre></div><div class="xio iout"><span>ผลลัพธ์</span><pre>12</pre></div></div><p>บนหน้า Grader ใช้ปุ่ม "รันกับ input ด้านล่าง" พิมพ์คำสั่งทดสอบฟังก์ชันได้เอง</p></section><section class="lsec" id="ch6s7"><h3>8. ข้อผิดพลาดที่พบบ่อย</h3><ul><li>ใช้ <code>print</code> แทน <code>return</code></li><li>ลืม <code>return</code> ในบางทางของ if (ทางนั้นได้ None)</li><li>เรียกฟังก์ชันแล้วไม่เก็บผล: <code>f(x)</code> เฉย ๆ แทน <code>y = f(x)</code></li><li>แก้ลิสต์ที่รับมาทั้งที่โจทย์ห้าม หรือ <code>=</code> ใหม่ทั้งที่โจทย์ให้แก้ลิสต์เดิม</li><li>ตั้งชื่อตัวแปรทับชื่อฟังก์ชัน เช่น <code>sum = 0</code> แล้วเรียก <code>sum(x)</code> ไม่ได้อีก</li></ul></section>
+111110</pre></div></div><ul><li><code>bin(n)</code> ได้สตริงขึ้นต้นด้วย <code>0b</code> ตัดออกด้วย <code>[2:]</code></li><li><code>int(s, 2)</code> แปลงสตริงฐานสองเป็นจำนวนเต็ม (ฐาน 16 ใช้ <code>int(s, 16)</code>)</li></ul></section><section class="lsec" id="ch6s13"><h3>14. ข้อผิดพลาดที่พบบ่อยในโจทย์ฟังก์ชัน</h3><ul><li>ใช้ <code>print</code> แทน <code>return</code> จึงเห็น <code>None</code> โผล่มาเกินหนึ่งบรรทัด</li><li>ลืม <code>return</code> ในบางทางของ if ทางนั้นได้ <code>None</code></li><li>ลบหรือแก้บรรทัด <code>exec(input().strip())</code> ทำให้ไม่มีอะไรพิมพ์ออกมาเลย</li><li>ตั้งชื่อฟังก์ชันไม่ตรงโจทย์ (เช่น <code>Area</code> แทน <code>area</code>) จึงได้ <code>NameError</code></li><li>เรียก <code>input()</code> ในฟังก์ชันทั้งที่ข้อมูลมาทางพารามิเตอร์แล้ว</li><li>เขียนโค้ดทดสอบเรียกฟังก์ชันเองทิ้งไว้ เช่น <code>print(area(3, 4))</code> นอกฟังก์ชัน ผลเกินมาหนึ่งบรรทัด ต้องลบก่อนส่ง</li><li>คืนชนิดผิด เช่น โจทย์ให้คืนลิสต์ แต่คืนสตริงที่หน้าตาเหมือนลิสต์</li><li>ตั้งชื่อตัวแปรทับชื่อฟังก์ชัน เช่น <code>sum = 0</code> แล้วเรียก <code>sum(x)</code> ไม่ได้อีก</li></ul><div class="ex"><pre class="code"><code>def Area(w, h):
+    return w * h
+
+exec(input().strip())</code></pre><div class="xio iin"><span>input</span><pre>print(area(3, 4))</pre></div><div class="xio iout"><span>ผลลัพธ์ (error)</span><pre><span class="err">NameError: name 'area' is not defined</span></pre></div></div></section><section class="lsec" id="ch6s14"><h3>15. ลองทำ: ฝึกก่อนเข้าแบบฝึกหัด</h3><p>ลองเขียนเองบนหน้า Grader แล้วทดสอบด้วยปุ่ม <strong>รันกับ input ด้านล่าง</strong> (ข้อนี้ไม่มีการตรวจ เป็นการซ้อมมือ)</p><ol><li><code>square(n)</code> คืน n ยกกำลังสอง ทดสอบด้วย <code>print(square(7))</code> ต้องได้ <code>49</code></li><li><code>max3(a, b, c)</code> คืนค่ามากสุดของสามค่าโดยใช้ if ทดสอบ <code>print(max3(4, 9, 2), max3(5, 5, 1))</code> ต้องได้ <code>9 5</code></li><li><code>count_vowels(s)</code> คืนจำนวนสระ a e i o u ในสตริง ทดสอบ <code>print(count_vowels("programming"))</code> ต้องได้ <code>3</code></li><li><code>evens(x)</code> คืนลิสต์ใหม่ที่มีแต่เลขคู่จากลิสต์ x และห้ามแก้ x ทดสอบ <code>x = [1, 2, 3, 4]; e = evens(x); print(x, e)</code> ต้องได้ <code>[1, 2, 3, 4] [2, 4]</code></li></ol><p>พอทำ 4 ข้อนี้ได้ ให้ไปทำแบบฝึกหัดของบทนี้ด้านล่างได้เลย เริ่มจาก "ฟังก์ชันสถิติ" กับ "ฟังก์ชันจำนวนเฉพาะ" แล้วถ้าติดตรงไหน เปิดแท็บเฉลยดูคำอธิบายทีละขั้นได้</p></section>
 <div class="drill"><h3>ฝึกบทนี้</h3><div class="practice"><span>โจทย์อาจารย์</span><button class="plink" data-pid="06_Func_11">6.1 Binary Adder</button><button class="plink" data-pid="06_Func_12">6.2 Next Prime</button><button class="plink" data-pid="06_Func_21">6.3 การเรียกใช้ฟังก์ชัน</button><button class="plink" data-pid="06_Func_22">6.4 สามฟังก์ชันเกี่ยวกับระยะ</button><button class="plink" data-pid="06_Func_23">6.5 Four_Functions</button><button class="plink" data-pid="06_Func_31">6.6 Refactor</button></div><div class="practice"><span>โจทย์ฝึก</span><button class="plink" data-pid="6.1">6.1 ฟังก์ชันสถิติ</button><button class="plink" data-pid="6.2">6.2 แก้ลิสต์เดิมหรือสร้างใหม่</button><button class="plink" data-pid="6.3">6.3 ฟังก์ชันจำนวนเฉพาะ</button><button class="plink" data-pid="6.4">6.4 รวมลิสต์ที่เรียงแล้ว</button><button class="plink" data-pid="6.5">6.5 clamp และผลรวมสะสม</button></div></div>
 <div class="pager"><a href="#" data-ch="5">← บทที่ 5 List Processing</a><a href="#" data-ch="7">บทที่ 7 String Processing →</a></div>
 </article>
