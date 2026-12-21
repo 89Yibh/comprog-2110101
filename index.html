@@ -33,7 +33,7 @@
   --ok:#6ad6a0; --ok-soft:#173326; --bad:#ff9384; --bad-soft:#3d1d18; --warn:#f2b859; --warn-soft:#3a2b10;
 }
 *{box-sizing:border-box}
-html{scroll-padding-top:76px}
+html{scroll-padding-top:var(--sticky-offset,76px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.7}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.25}
 code,pre,textarea,.mono{font-family:var(--mono)}
@@ -90,7 +90,7 @@ pre.code code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
 .toc b{font-size:.8rem;color:var(--muted);font-weight:600}
 .toc ol{margin:6px 0 0;padding-left:1.4em;columns:2;column-gap:28px}
 .toc a{color:var(--ink);text-decoration:none}.toc a:hover{color:var(--accent)}
-.lsec{display:flex;flex-direction:column;gap:10px;max-width:78ch;scroll-margin-top:70px;padding-top:8px;border-top:1px solid var(--line)}
+.lsec{display:flex;flex-direction:column;gap:10px;max-width:78ch;scroll-margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .lsec h3{font-size:1.08rem}
 .lsec p{margin:0}.lsec ul,.lsec ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:3px}
 .ex{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
@@ -187,7 +187,14 @@ td .note{color:var(--muted);overflow-wrap:anywhere}
   .lesson,.card{padding:18px 16px}
   .phead .meta{margin-left:0;width:100%}
 }
-@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+#lesson-picker{display:none}
+#view-lessons > div{min-width:0}
+#view-lessons .rail{top:var(--sticky-offset,76px);max-height:calc(100dvh - var(--sticky-offset,76px) - 16px)}
+@media (max-width:860px){
+  #view-lessons .rail{display:none}
+  #lesson-picker{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #lesson-select{flex:1 1 220px;min-width:0;max-width:100%;min-height:44px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+}
 </style>
 </head>
 <body>
@@ -202,27 +209,28 @@ td .note{color:var(--muted);overflow-wrap:anywhere}
 </div>
 
 <main class="shell" id="view-lessons">
+  <div id="lesson-picker" hidden><label for="lesson-select">เลือกบท</label><select id="lesson-select"></select></div>
   <nav class="rail" aria-label="บทเรียน">
-<a href="#" data-ch="0"><span class="num">00</span>Python Intro</a>
-<a href="#" data-ch="1"><span class="num">01</span>Data Type &amp; Expression</a>
-<a href="#" data-ch="2"><span class="num">02</span>Basic String &amp; List</a>
-<a href="#" data-ch="3"><span class="num">03</span>Selection</a>
-<a href="#" data-ch="4"><span class="num">04</span>Repetition</a>
-<a href="#" data-ch="5"><span class="num">05</span>List Processing</a>
-<a href="#" data-ch="6"><span class="num">06</span>Function</a>
-<a href="#" data-ch="7"><span class="num">07</span>String Processing</a>
-<a href="#" data-ch="8"><span class="num">08</span>Basic Dict</a>
-<a href="#" data-ch="9"><span class="num">09</span>Nested Loop &amp; Nested List</a>
-<a href="#" data-ch="10"><span class="num">10</span>Tuple &amp; Set</a>
-<a href="#" data-ch="11"><span class="num">11</span>NumPy</a>
-<a href="#" data-ch="12"><span class="num">12</span>Class</a>
+<a href="#ch0" data-ch="0"><span class="num">00</span>Python Intro</a>
+<a href="#ch1" data-ch="1"><span class="num">01</span>Data Type &amp; Expression</a>
+<a href="#ch2" data-ch="2"><span class="num">02</span>Basic String &amp; List</a>
+<a href="#ch3" data-ch="3"><span class="num">03</span>Selection</a>
+<a href="#ch4" data-ch="4"><span class="num">04</span>Repetition</a>
+<a href="#ch5" data-ch="5"><span class="num">05</span>List Processing</a>
+<a href="#ch6" data-ch="6"><span class="num">06</span>Function</a>
+<a href="#ch7" data-ch="7"><span class="num">07</span>String Processing</a>
+<a href="#ch8" data-ch="8"><span class="num">08</span>Basic Dict</a>
+<a href="#ch9" data-ch="9"><span class="num">09</span>Nested Loop &amp; Nested List</a>
+<a href="#ch10" data-ch="10"><span class="num">10</span>Tuple &amp; Set</a>
+<a href="#ch11" data-ch="11"><span class="num">11</span>NumPy</a>
+<a href="#ch12" data-ch="12"><span class="num">12</span>Class</a>
   </nav>
   <div>
 <article class="lesson" id="ch0" hidden>
 <header><span class="num">บทที่ 0</span><h2>Python Intro</h2></header>
 <p class="lintro">โปรแกรมคือรายการคำสั่งที่ทำงานทีละบรรทัดจากบนลงล่าง บทนี้คือพื้นฐานที่ต้องใช้ทุกข้อ: แสดงผล เขียนคอมเมนต์ และเข้าใจว่า grader ตรวจอย่างไร</p>
-<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch0s0">โปรแกรมทำงานอย่างไร</a></li><li><a href="#" data-sec="ch0s1">print แบบละเอียด</a></li><li><a href="#" data-sec="ch0s2">สตริงพิเศษใน print</a></li><li><a href="#" data-sec="ch0s3">Python คำนวณเลขใหญ่ได้ไม่จำกัด</a></li><li><a href="#" data-sec="ch0s4">grader ตรวจอย่างไร</a></li></ol></nav>
-<section class="lsec" id="ch0s0"><h3>1. โปรแกรมทำงานอย่างไร</h3><p>Python อ่านไฟล์ทีละบรรทัดจากบนลงล่าง ทำคำสั่งหนึ่งให้เสร็จแล้วจึงไปคำสั่งถัดไป ถ้าบรรทัดใดผิด โปรแกรมจะหยุดตรงนั้นและแสดงข้อความ error พร้อมเลขบรรทัด</p><div class="ex"><pre class="code"><code>print("บรรทัดแรก")
+<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#ch0s0" data-sec="ch0s0">โปรแกรมทำงานอย่างไร</a></li><li><a href="#ch0s1" data-sec="ch0s1">print แบบละเอียด</a></li><li><a href="#ch0s2" data-sec="ch0s2">สตริงพิเศษใน print</a></li><li><a href="#ch0s3" data-sec="ch0s3">Python คำนวณเลขใหญ่ได้ไม่จำกัด</a></li><li><a href="#ch0s4" data-sec="ch0s4">grader ตรวจอย่างไร</a></li></ol></nav>
+<section class="lsec" id="ch0s0"><h3>1. โปรแกรมทำงานอย่างไร</h3><p>Python ตรวจไวยากรณ์ก่อนเริ่มรัน ถ้ามี <code>SyntaxError</code> โปรแกรมจะไม่เริ่มทำงาน เมื่อเริ่มรันแล้ว คำสั่งระดับบนสุดจะทำตามลำดับจากบนลงล่าง เว้นแต่คำสั่งอย่าง <code>if</code>, ลูป หรือการเรียกฟังก์ชันจะเปลี่ยนลำดับการทำงาน</p><div class="ex"><pre class="code"><code>print("บรรทัดแรก")
 print("บรรทัดที่สอง")
 print(1 + 2)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>บรรทัดแรก
 บรรทัดที่สอง
@@ -249,14 +257,14 @@ It's "Python"
 /\  ภูเขา</pre></div></div><p>โจทย์วาดรูปด้วยตัวอักษร (เช่น 00_Intro_03) ต้องระวัง <code>\</code> ที่สุด ถ้าเขียน <code>print("\")</code> เฉย ๆ จะ error เพราะ <code>\"</code> ถูกตีความว่าเป็นเครื่องหมายคำพูด</p></section><section class="lsec" id="ch0s3"><h3>4. Python คำนวณเลขใหญ่ได้ไม่จำกัด</h3><p>จำนวนเต็ม (<code>int</code>) ใน Python ไม่มีขีดจำกัดขนาด บวกเลข 50 หลักได้ตรง ๆ</p><div class="ex"><pre class="code"><code>a = 2938402734091273094162387451928736401926340971234
 print(a + 1)
 print(2 ** 100)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>2938402734091273094162387451928736401926340971235
-1267650600228229401496703205376</pre></div></div></section><section class="lsec" id="ch0s4"><h3>5. grader ตรวจอย่างไร</h3><p>grader รันโปรแกรมของเรากับ input ที่เตรียมไว้หลายชุด แล้วเทียบสิ่งที่พิมพ์ออกมากับคำตอบทีละตัวอักษร (ช่องว่างท้ายบรรทัดไม่นับ) ดังนั้น</p><ul><li>ห้ามพิมพ์ข้อความเกิน เช่น <code>input("กรุณาป้อน: ")</code> ข้อความนั้นจะถูกพิมพ์ออกไปปนกับคำตอบ ให้ใช้ <code>input()</code> เปล่า ๆ</li><li>ตัวพิมพ์ใหญ่เล็ก ช่องว่าง จุด ต้องตรงกับตัวอย่างทุกตัว</li><li>โจทย์แบบฟังก์ชันจะมีบรรทัด <code>exec(input().strip())</code> ท้ายไฟล์ grader ป้อนคำสั่งเรียกฟังก์ชันเข้ามาทาง input ห้ามลบบรรทัดนี้</li><li>ผลบนเว็บนี้: <code>P</code> ถูก, <code>-</code> คำตอบผิด, <code>x</code> โปรแกรม error, <code>T</code> เกินเวลา</li></ul></section>
+1267650600228229401496703205376</pre></div></div></section><section class="lsec" id="ch0s4"><h3>5. grader ตรวจอย่างไร</h3><p>grader รันโปรแกรมของเรากับ input ที่เตรียมไว้หลายชุด แล้วเทียบสิ่งที่พิมพ์ออกมากับคำตอบทีละตัวอักษร (ไม่นับช่องว่างท้ายบรรทัดหรือบรรทัดว่างท้ายผลลัพธ์) ดังนั้น</p><ul><li>ห้ามพิมพ์ข้อความเกิน เช่น <code>input("กรุณาป้อน: ")</code> ข้อความนั้นจะถูกพิมพ์ออกไปปนกับคำตอบ ให้ใช้ <code>input()</code> เปล่า ๆ</li><li>ตัวพิมพ์ใหญ่เล็ก ช่องว่าง จุด ต้องตรงกับตัวอย่างทุกตัว</li><li>โจทย์แบบฟังก์ชันจะมีบรรทัด <code>exec(input().strip())</code> ท้ายไฟล์ grader ป้อนคำสั่งเรียกฟังก์ชันเข้ามาทาง input ห้ามลบบรรทัดนี้</li><li>ผลบนเว็บนี้: <code>P</code> ถูก, <code>-</code> คำตอบผิด, <code>x</code> โปรแกรม error, <code>T</code> เกินเวลา</li></ul></section>
 <div class="drill"><h3>ฝึกบทนี้</h3><div class="practice"><span>โจทย์อาจารย์</span><button class="plink" data-pid="00_Intro_01">0.1 Hello Python</button><button class="plink" data-pid="00_Intro_02">0.2 Adding Two Big Numbers</button><button class="plink" data-pid="00_Intro_03">0.3 Mountain &amp; Valley View</button></div></div>
-<div class="pager"><span></span><a href="#" data-ch="1">บทที่ 1 Data Type &amp; Expression →</a></div>
+<div class="pager"><span></span><a href="#ch1" data-ch="1">บทที่ 1 Data Type &amp; Expression →</a></div>
 </article>
 <article class="lesson" id="ch1" hidden>
 <header><span class="num">บทที่ 1</span><h2>Data Type &amp; Expression</h2></header>
 <p class="lintro">ข้อมูลทุกตัวมีชนิด (type) ซึ่งกำหนดว่าทำอะไรกับมันได้ บทนี้คือการรับข้อมูล เก็บในตัวแปร แปลงชนิด และคำนวณด้วยนิพจน์</p>
-<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch1s0">ชนิดข้อมูลพื้นฐาน</a></li><li><a href="#" data-sec="ch1s1">ตัวแปรและการกำหนดค่า</a></li><li><a href="#" data-sec="ch1s2">รับข้อมูลด้วย input</a></li><li><a href="#" data-sec="ch1s3">แปลงชนิดข้อมูล</a></li><li><a href="#" data-sec="ch1s4">ตัวดำเนินการคณิตศาสตร์</a></li><li><a href="#" data-sec="ch1s5">ลำดับการทำงานของตัวดำเนินการ</a></li><li><a href="#" data-sec="ch1s6">ตัวดำเนินการแบบย่อ</a></li><li><a href="#" data-sec="ch1s7">ฟังก์ชันพื้นฐานและโมดูล math</a></li><li><a href="#" data-sec="ch1s8">เทคนิคแยกหลักตัวเลข</a></li><li><a href="#" data-sec="ch1s9">ความแม่นยำของ float</a></li><li><a href="#" data-sec="ch1s10">ฟังก์ชันเบื้องต้น: def และ return</a></li><li><a href="#" data-sec="ch1s11">exec(input()) : grader เรียกฟังก์ชันของเราอย่างไร</a></li><li><a href="#" data-sec="ch1s12">ทำโจทย์แบบฟังก์ชันทีละขั้น</a></li><li><a href="#" data-sec="ch1s13">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
+<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#ch1s0" data-sec="ch1s0">ชนิดข้อมูลพื้นฐาน</a></li><li><a href="#ch1s1" data-sec="ch1s1">ตัวแปรและการกำหนดค่า</a></li><li><a href="#ch1s2" data-sec="ch1s2">รับข้อมูลด้วย input</a></li><li><a href="#ch1s3" data-sec="ch1s3">แปลงชนิดข้อมูล</a></li><li><a href="#ch1s4" data-sec="ch1s4">ตัวดำเนินการคณิตศาสตร์</a></li><li><a href="#ch1s5" data-sec="ch1s5">ลำดับการทำงานของตัวดำเนินการ</a></li><li><a href="#ch1s6" data-sec="ch1s6">ตัวดำเนินการแบบย่อ</a></li><li><a href="#ch1s7" data-sec="ch1s7">ฟังก์ชันพื้นฐานและโมดูล math</a></li><li><a href="#ch1s8" data-sec="ch1s8">เทคนิคแยกหลักตัวเลข</a></li><li><a href="#ch1s9" data-sec="ch1s9">ความแม่นยำของ float</a></li><li><a href="#ch1s10" data-sec="ch1s10">ฟังก์ชันเบื้องต้น: def และ return</a></li><li><a href="#ch1s11" data-sec="ch1s11">exec(input()) : grader เรียกฟังก์ชันของเราอย่างไร</a></li><li><a href="#ch1s12" data-sec="ch1s12">ทำโจทย์แบบฟังก์ชันทีละขั้น</a></li><li><a href="#ch1s13" data-sec="ch1s13">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
 <section class="lsec" id="ch1s0"><h3>1. ชนิดข้อมูลพื้นฐาน</h3><ul><li><code>int</code> จำนวนเต็ม เช่น <code>7</code>, <code>-3</code>, <code>0</code></li><li><code>float</code> จำนวนจริง เช่น <code>3.14</code>, <code>2.0</code>, <code>1e-6</code> (= 0.000001)</li><li><code>str</code> สตริง (ข้อความ) อยู่ในเครื่องหมาย <code>'...'</code> หรือ <code>"..."</code></li><li><code>bool</code> ค่าความจริง มีแค่ <code>True</code> กับ <code>False</code></li><li><code>list</code> รายการของข้อมูล เช่น <code>[1, 2, 3]</code> (บทที่ 2)</li></ul><p>ดูชนิดของข้อมูลด้วย <code>type()</code></p><div class="ex"><pre class="code"><code>print(type(7), type(7.0), type("7"), type(True), type([7]))
 print(7 == 7.0, "7" == 7)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>&lt;class 'int'&gt; &lt;class 'float'&gt; &lt;class 'str'&gt; &lt;class 'bool'&gt; &lt;class 'list'&gt;
 True False</pre></div></div><p><code>7</code> กับ <code>"7"</code> ไม่เหมือนกัน ตัวหนึ่งเป็นตัวเลข อีกตัวเป็นข้อความ</p></section><section class="lsec" id="ch1s1"><h3>2. ตัวแปรและการกำหนดค่า</h3><p>ตัวแปรคือชื่อที่ผูกกับค่า สร้างด้วย <code>=</code> (อ่านว่า "ให้มีค่าเป็น" ไม่ใช่ "เท่ากับ") ด้านขวาคำนวณก่อน แล้วค่อยเอาผลไปให้ตัวแปรด้านซ้าย</p><div class="ex"><pre class="code"><code>x = 5
@@ -284,7 +292,7 @@ print(-7 // 2, -7 % 2)    # ปัดลงไปทางลบ เศษจึ
 print(2 ** 10, 9 ** 0.5)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>3.5 3.0
 3 1
 -4 1
-1024 3.0</pre></div></div><p><code>%</code> กับจำนวนลบ: Python ให้เศษมีเครื่องหมายเดียวกับตัวหาร ดังนั้น <code>(h2 - h1) % 24</code> ได้ค่า 0 ถึง 23 เสมอ เป็นเทคนิคคำนวณเวลาข้ามเที่ยงคืน</p></section><section class="lsec" id="ch1s5"><h3>6. ลำดับการทำงานของตัวดำเนินการ</h3><p>จากทำก่อนไปทำหลัง</p><ol><li><code>( )</code> วงเล็บ</li><li><code><strong></code> (ทำจากขวาไปซ้าย: <code>2 </strong> 3 <strong> 2</code> = <code>2 </strong> 9</code>)</li><li>เครื่องหมายลบหน้าตัวเลข <code>-x</code></li><li><code>* / // %</code> (ซ้ายไปขวา)</li><li><code>+ -</code> (ซ้ายไปขวา)</li></ol><div class="ex"><pre class="code"><code>print(2 ** 3 ** 2, (2 ** 3) ** 2)
+1024 3.0</pre></div></div><p><code>%</code> กับจำนวนลบ: Python ให้เศษมีเครื่องหมายเดียวกับตัวหาร ดังนั้น <code>(h2 - h1) % 24</code> ได้ค่า 0 ถึง 23 เสมอ เป็นเทคนิคคำนวณเวลาข้ามเที่ยงคืน</p></section><section class="lsec" id="ch1s5"><h3>6. ลำดับการทำงานของตัวดำเนินการ</h3><p>จากทำก่อนไปทำหลัง</p><ol><li><code>( )</code> วงเล็บ</li><li><code>**</code> ยกกำลัง (จับกลุ่มจากขวา: <code>2 ** 3 ** 2</code> คือ <code>2 ** (3 ** 2)</code> หรือ <code>2 ** 9</code>)</li><li>เครื่องหมายลบหน้าตัวเลข <code>-x</code></li><li><code>* / // %</code> (ซ้ายไปขวา)</li><li><code>+ -</code> (ซ้ายไปขวา)</li></ol><div class="ex"><pre class="code"><code>print(2 ** 3 ** 2, (2 ** 3) ** 2)
 print(-2 ** 2, (-2) ** 2)      # ** ทำก่อนเครื่องหมายลบ
 print(10 - 4 - 3, 2 * 3 % 4)
 print(1 / 2 * 4)               # = (1/2)*4 ไม่ใช่ 1/(2*4)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>512 64
@@ -380,12 +388,12 @@ exec(input())</code></pre><div class="xio iin"><span>input</span><pre>main()
 1
 2</pre></div><div class="xio iout"><span>ผลลัพธ์</span><pre>9.42</pre></div></div><p>ทดสอบบนหน้า Grader: ก๊อปบรรทัดจาก "ตัวอย่าง input" ไปวางในช่อง <strong>Input สำหรับทดลองรัน</strong> แล้วกด <strong>รันกับ input ด้านล่าง</strong> ทดลองให้ครบทั้งแบบเรียกฟังก์ชันตรง ๆ และแบบ <code>main()</code></p><p>ข้อผิดพลาดที่เจอบ่อย:</p><ul><li>เขียนฟังก์ชันแล้วลืม <code>return</code> (ได้ <code>None</code>)</li><li>ตั้งชื่อฟังก์ชันหรือเปลี่ยนลำดับพารามิเตอร์ไม่ตรงกับที่โจทย์ให้</li><li>ลบบรรทัด <code>exec(input())</code> ผลคือไม่มีอะไรพิมพ์ออกมาเลย</li><li>ทิ้งโค้ดทดสอบอย่าง <code>print(area(3, 4))</code> ไว้ตอนส่ง ผลจะเกินมาหนึ่งบรรทัด</li></ul></section><section class="lsec" id="ch1s13"><h3>14. แนวคิดที่ใช้บ่อยในบทนี้</h3><ul><li><strong>แปลงสูตรเป็นโค้ด</strong>: เขียนตัวเศษ ตัวส่วน และเลขยกกำลังให้แยกชัดด้วยวงเล็บ ถ้าสูตรยาว แยกเป็นตัวแปรย่อยก่อน เช่น <code>d = b*b - 4*a*c</code></li><li><strong>คำนวณเวลาและช่วงเวลา</strong>: แปลงทุกอย่างเป็นวินาทีรวม คำนวณ แล้วแปลงกลับด้วย <code>//</code> และ <code>%</code></li><li><strong>ข้ามเที่ยงคืน</strong>: <code>(t2 - t1) % 86400</code></li><li><strong>แยกฟังก์ชัน</strong>: โจทย์ Extract Functions ให้เอาสูตรเดิมมาใส่ใน <code>def ...: return ...</code> (บทที่ 6)</li></ul></section>
 <div class="drill"><h3>ฝึกบทนี้</h3><div class="practice"><span>โจทย์อาจารย์</span><button class="plink" data-pid="01_Expr_01">1.1 การประมาณค่าของ n!</button><button class="plink" data-pid="01_Expr_02">1.2 สูตรหารากของสมการกำลังสอง</button><button class="plink" data-pid="01_Expr_03">1.3 Expression</button><button class="plink" data-pid="01_Expr_04">1.4 Body Surface Area</button><button class="plink" data-pid="01_Expr_06">1.5 Duration</button><button class="plink" data-pid="01_Expr_07">1.6 Extract Functions</button><button class="plink" data-pid="01_Expr_08">1.7 การหารากที่สามด้วยเครื่องคิดเลขแบบธรรมดา</button><button class="plink" data-pid="01_Expr_09">1.8 ช่วงเวลา</button></div><div class="practice"><span>โจทย์ฝึก</span><button class="plink" data-pid="1.1">1.1 ปริมาตรทรงกระบอก</button><button class="plink" data-pid="1.2">1.2 วินาทีเป็นชั่วโมง นาที วินาที</button><button class="plink" data-pid="1.3">1.3 ระยะห่างระหว่างจุด</button><button class="plink" data-pid="1.4">1.4 กลับหลักเลขสามหลัก</button><button class="plink" data-pid="1.5">1.5 ดอกเบี้ยทบต้น</button><button class="plink" data-pid="1.6">1.6 แลกเงิน</button></div></div>
-<div class="pager"><a href="#" data-ch="0">← บทที่ 0 Python Intro</a><a href="#" data-ch="2">บทที่ 2 Basic String &amp; List →</a></div>
+<div class="pager"><a href="#ch0" data-ch="0">← บทที่ 0 Python Intro</a><a href="#ch2" data-ch="2">บทที่ 2 Basic String &amp; List →</a></div>
 </article>
 <article class="lesson" id="ch2" hidden>
 <header><span class="num">บทที่ 2</span><h2>Basic String &amp; List</h2></header>
 <p class="lintro">สตริงคือลำดับของอักขระ ลิสต์คือลำดับของข้อมูลอะไรก็ได้ ทั้งสองใช้ index, slice, len, + และ * แบบเดียวกัน ต่างกันที่สตริงแก้ไขไม่ได้ แต่ลิสต์แก้ไขได้</p>
-<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch2s0">index: หยิบทีละตัว</a></li><li><a href="#" data-sec="ch2s1">slice: ตัดช่วง</a></li><li><a href="#" data-sec="ch2s2">ต่อ ทำซ้ำ และวัดความยาว</a></li><li><a href="#" data-sec="ch2s3">สตริงแก้ไขไม่ได้ แต่ลิสต์แก้ไขได้</a></li><li><a href="#" data-sec="ch2s4">split และ join</a></li><li><a href="#" data-sec="ch2s5">method ของลิสต์ที่ต้องรู้</a></li><li><a href="#" data-sec="ch2s6">ใช้ลิสต์เป็นตารางแปลงค่า</a></li><li><a href="#" data-sec="ch2s7">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
+<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#ch2s0" data-sec="ch2s0">index: หยิบทีละตัว</a></li><li><a href="#ch2s1" data-sec="ch2s1">slice: ตัดช่วง</a></li><li><a href="#ch2s2" data-sec="ch2s2">ต่อ ทำซ้ำ และวัดความยาว</a></li><li><a href="#ch2s3" data-sec="ch2s3">สตริงแก้ไขไม่ได้ แต่ลิสต์แก้ไขได้</a></li><li><a href="#ch2s4" data-sec="ch2s4">split และ join</a></li><li><a href="#ch2s5" data-sec="ch2s5">method ของลิสต์ที่ต้องรู้</a></li><li><a href="#ch2s6" data-sec="ch2s6">ใช้ลิสต์เป็นตารางแปลงค่า</a></li><li><a href="#ch2s7" data-sec="ch2s7">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
 <section class="lsec" id="ch2s0"><h3>1. index: หยิบทีละตัว</h3><p>ตำแหน่งเริ่มนับจาก 0 จากซ้าย หรือ −1 จากขวา</p><pre class="code"><code> s =  P  y  t  h  o  n
       0  1  2  3  4  5
      -6 -5 -4 -3 -2 -1</code></pre><div class="ex"><pre class="code"><code>s = "Python"
@@ -440,12 +448,12 @@ print(mn.index("Mar") + 1)</code></pre><div class="xio iin"><span>input</span><p
 Nov
 3</pre></div></div><p>แนวคิดเดียวกันใช้ได้กับสองลิสต์คู่กัน เช่น ชื่อจริงกับชื่อเล่น: หา index ในลิสต์หนึ่ง แล้วหยิบตำแหน่งเดียวกันจากอีกลิสต์</p></section><section class="lsec" id="ch2s7"><h3>8. แนวคิดที่ใช้บ่อยในบทนี้</h3><ul><li><strong>ตัดข้อมูลที่มีโครงสร้างคงที่</strong>: เลขบัตรประชาชน รหัสนิสิต วันที่ ใช้ slice ตามตำแหน่ง เช่น <code>s[:2]</code> ปี <code>s[-2:]</code> คณะ</li><li><strong>check digit</strong>: วนคูณน้ำหนักแต่ละหลัก <code>(13 - i) * int(n[i])</code> แล้วเอา <code>%</code></li><li><strong>รูปแบบแสดงผล</strong>: นำหน้าด้วยศูนย์ <code>"0" * (n - len(s)) + s</code> หรือ <code>("0" + str(h))[-2:]</code></li><li><strong>แปลงทั้งบรรทัดเป็นตัวเลข</strong>: <code>[int(e) for e in input().split()]</code> แล้วใช้ <code>sum</code>, <code>max</code>, <code>min</code></li><li><strong>parse ลิสต์ที่พิมพ์มา</strong> เช่น <code>[1, 2, 3]</code>: ตัดวงเล็บด้วย <code>s[1:-1]</code> แล้ว <code>split(",")</code></li><li><strong>โจทย์ที่มี (Function)</strong>: ใช้ def, return และ exec(input()) ตามบทที่ 1 หัวข้อ "ฟังก์ชันเบื้องต้น" (ฟังก์ชันที่ให้คืนค่าต้อง return ไม่ print ส่วน main() อ่าน input แล้ว print)</li></ul></section>
 <div class="drill"><h3>ฝึกบทนี้</h3><div class="practice"><span>โจทย์อาจารย์</span><button class="plink" data-pid="02_StrList_01">2.1 CitizenID</button><button class="plink" data-pid="02_StrList_F01">2.2 CitizenID (function)</button><button class="plink" data-pid="02_StrList_02">2.3 Arabic numerals</button><button class="plink" data-pid="02_StrList_F02">2.4 Arabic numerals (Function)</button><button class="plink" data-pid="02_StrList_03">2.5 US Date</button><button class="plink" data-pid="02_StrList_04">2.6 นำหน้าด้วย 0</button><button class="plink" data-pid="02_StrList_05">2.7 ยอดขายทั้งสัปดาห์</button><button class="plink" data-pid="02_StrList_06">2.8 ผลบวกเวกเตอร์ 3 มิติ</button><button class="plink" data-pid="02_StrList_F06">2.9 ผลบวกเวกเตอร์ 3 มิติ (Function)</button><button class="plink" data-pid="02_StrList_07">2.10 ถอดรหัสลับ</button><button class="plink" data-pid="02_StrList_08">2.11 Decimal → Fraction</button></div><div class="practice"><span>โจทย์ฝึก</span><button class="plink" data-pid="2.1">2.1 ชื่อย่อ</button><button class="plink" data-pid="2.2">2.2 เปลี่ยนรูปแบบวันที่</button><button class="plink" data-pid="2.3">2.3 หั่นสตริง</button><button class="plink" data-pid="2.4">2.4 แยกอีเมล</button><button class="plink" data-pid="2.5">2.5 ถอดรหัสนิสิต</button></div></div>
-<div class="pager"><a href="#" data-ch="1">← บทที่ 1 Data Type &amp; Expression</a><a href="#" data-ch="3">บทที่ 3 Selection →</a></div>
+<div class="pager"><a href="#ch1" data-ch="1">← บทที่ 1 Data Type &amp; Expression</a><a href="#ch3" data-ch="3">บทที่ 3 Selection →</a></div>
 </article>
 <article class="lesson" id="ch3" hidden>
 <header><span class="num">บทที่ 3</span><h2>Selection</h2></header>
 <p class="lintro">คำสั่งเลือกทำ (if) ให้โปรแกรมทำคนละทางตามเงื่อนไข หัวใจคือเขียนเงื่อนไขให้ถูกและเรียงลำดับการตรวจให้ถูก</p>
-<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch3s0">ตัวเปรียบเทียบและค่าความจริง</a></li><li><a href="#" data-sec="ch3s1">and, or, not</a></li><li><a href="#" data-sec="ch3s2">in และ not in</a></li><li><a href="#" data-sec="ch3s3">if, else, elif</a></li><li><a href="#" data-sec="ch3s4">if ซ้อน if</a></li><li><a href="#" data-sec="ch3s5">หาค่ามากสุดน้อยสุดด้วย if</a></li><li><a href="#" data-sec="ch3s6">ทำตาม flowchart</a></li><li><a href="#" data-sec="ch3s7">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
+<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#ch3s0" data-sec="ch3s0">ตัวเปรียบเทียบและค่าความจริง</a></li><li><a href="#ch3s1" data-sec="ch3s1">and, or, not</a></li><li><a href="#ch3s2" data-sec="ch3s2">in และ not in</a></li><li><a href="#ch3s3" data-sec="ch3s3">if, else, elif</a></li><li><a href="#ch3s4" data-sec="ch3s4">if ซ้อน if</a></li><li><a href="#ch3s5" data-sec="ch3s5">หาค่ามากสุดน้อยสุดด้วย if</a></li><li><a href="#ch3s6" data-sec="ch3s6">ทำตาม flowchart</a></li><li><a href="#ch3s7" data-sec="ch3s7">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
 <section class="lsec" id="ch3s0"><h3>1. ตัวเปรียบเทียบและค่าความจริง</h3><p><code>==</code> เท่ากับ, <code>!=</code> ไม่เท่ากับ, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code> ผลเป็น <code>True</code> หรือ <code>False</code></p><div class="ex"><pre class="code"><code>x = 7
 print(x &gt; 5, x == 7, x != 7, 1 &lt;= x &lt;= 10)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>True True False True</pre></div></div><p>เปรียบเทียบต่อกันได้ <code>1 &lt;= m &lt;= 12</code> แปลว่า <code>1 &lt;= m and m &lt;= 12</code></p><p>สตริงและลิสต์เปรียบเทียบแบบพจนานุกรม ทีละตัวจากซ้าย ตัวพิมพ์ใหญ่มาก่อนตัวพิมพ์เล็ก และตัวเลขในสตริงเทียบแบบตัวอักษร</p><div class="ex"><pre class="code"><code>print("apple" &lt; "banana", "B" &lt; "a", "10" &lt; "9", [1, 2] &lt; [1, 3], [2] &gt; [1, 9])</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>True True True True True</pre></div></div></section><section class="lsec" id="ch3s1"><h3>2. and, or, not</h3><ul><li><code>A and B</code> จริงเมื่อจริงทั้งคู่</li><li><code>A or B</code> จริงเมื่ออย่างน้อยหนึ่งตัวจริง</li><li><code>not A</code> กลับค่า</li><li>ลำดับ: <code>not</code> ก่อน <code>and</code> ก่อน <code>or</code> ไม่แน่ใจให้ใส่วงเล็บ</li></ul><div class="ex"><pre class="code"><code>y = 2100
 print(y % 400 == 0 or y % 4 == 0 and y % 100 != 0)
@@ -489,12 +497,12 @@ if c &lt; mn: mn = c
 if d &lt; mn: mn = d
 print(mx, mn, round((a + b + c + d - mx - mn) / 2, 2))</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>9.84 9.3 9.5</pre></div></div></section><section class="lsec" id="ch3s6"><h3>7. ทำตาม flowchart</h3><p>flowchart แปลงเป็นโค้ดได้ตรง ๆ: สี่เหลี่ยมคือคำสั่ง, ข้าวหลามตัดคือ <code>if</code> (ทาง Y คือส่วนใต้ <code>if</code> ทาง N คือ <code>else</code>), จุดที่เส้นมารวมกันคือจบ if-else นั้น</p><p>วิธีที่ไม่พลาด: ไล่ทาง Y ให้จบก่อนแล้วเขียนเป็นบล็อกย่อหน้า จากนั้นไล่ทาง N เป็นบล็อก <code>else</code> ตรวจกับตัวอย่างทุกตัวทีละขั้นด้วยมือ (ดูข้อ 03_If_001, 03_If_003)</p></section><section class="lsec" id="ch3s7"><h3>8. แนวคิดที่ใช้บ่อยในบทนี้</h3><ul><li><strong>ช่วงคะแนนหรือช่วงราคา</strong>: เรียงเงื่อนไขจากบนลงล่างให้ช่วงไม่ทับกัน ระวังขอบเขต "ไม่เกิน" (<code>&lt;=</code>) กับ "น้อยกว่า" (<code>&lt;</code>)</li><li><strong>วันที่</strong>: จำนวนวันในเดือนเก็บในลิสต์ <code>[31, 28/29, 31, 30, ...]</code> แล้วใช้ if เฉพาะเรื่องปีอธิกสุรทิน วันถัดไปเกินเดือนให้ลบจำนวนวันของเดือนแล้วเพิ่มเดือน</li><li><strong>เปรียบเทียบหลายเกณฑ์</strong>: เกณฑ์แรกต่างกันก็จบ เท่ากันค่อยดูเกณฑ์ถัดไป หรือใช้ tuple เทียบทีเดียว <code>(gpax, cal1, cal2) &gt; (...)</code></li><li><strong>เกรดตัวอักษรเปรียบเทียบได้</strong>: <code>"FDCBA".index(g)</code> แปลงเป็นตัวเลข</li><li><strong>แสดงตัวเลขย่อ</strong> (8.5K, 13M): แบ่งช่วงด้วยหลัก แล้ว round ตามช่วง</li><li><strong>โจทย์ที่มี (Function)</strong>: ใช้ def, return และ exec(input()) ตามบทที่ 1 หัวข้อ "ฟังก์ชันเบื้องต้น" (ฟังก์ชันที่ให้คืนค่าต้อง return ไม่ print ส่วน main() อ่าน input แล้ว print)</li></ul></section>
 <div class="drill"><h3>ฝึกบทนี้</h3><div class="practice"><span>โจทย์อาจารย์</span><button class="plink" data-pid="03_If_001">3.1 Median5</button><button class="plink" data-pid="03_If_002">3.2 Next15Days</button><button class="plink" data-pid="03_If_003">3.3 Flowchart-If-Else</button><button class="plink" data-pid="03_If_004">3.4 ตัดเกรด</button><button class="plink" data-pid="03_If_01">3.5 รหัสคณะ</button><button class="plink" data-pid="03_If_02">3.6 การย้ายภาค</button><button class="plink" data-pid="03_If_F02">3.7 การย้ายภาค (Function)</button><button class="plink" data-pid="03_If_03">3.8 คะแนนยิมนาสติก</button><button class="plink" data-pid="03_If_04">3.9 หมายเลขโทรศัพท์เคลื่อนที่</button><button class="plink" data-pid="03_If_F04">3.10 หมายเลขโทรศัพท์เคลื่อนที่ (Function)</button><button class="plink" data-pid="03_If_05">3.11 จำแนกจำนวนอย่างง่าย</button><button class="plink" data-pid="03_If_06">3.12 ค่าส่งพัสดุลงทะเบียน</button><button class="plink" data-pid="03_If_07">3.13 การแสดงตัวเลขแบบย่อ</button><button class="plink" data-pid="03_If_08">3.14 Day_of_Year</button><button class="plink" data-pid="03_If_F08">3.15 Day_of_Year (Function)</button><button class="plink" data-pid="03_If_09">3.16 Biorhythm</button></div><div class="practice"><span>โจทย์ฝึก</span><button class="plink" data-pid="3.1">3.1 ตัดเกรด</button><button class="plink" data-pid="3.2">3.2 จำนวนวันในเดือน</button><button class="plink" data-pid="3.3">3.3 ชนิดของสามเหลี่ยม</button><button class="plink" data-pid="3.4">3.4 ค่าจอดรถ</button><button class="plink" data-pid="3.5">3.5 สมการกำลังสอง</button></div></div>
-<div class="pager"><a href="#" data-ch="2">← บทที่ 2 Basic String &amp; List</a><a href="#" data-ch="4">บทที่ 4 Repetition →</a></div>
+<div class="pager"><a href="#ch2" data-ch="2">← บทที่ 2 Basic String &amp; List</a><a href="#ch4" data-ch="4">บทที่ 4 Repetition →</a></div>
 </article>
 <article class="lesson" id="ch4" hidden>
 <header><span class="num">บทที่ 4</span><h2>Repetition</h2></header>
 <p class="lintro">วงวน (loop) ทำคำสั่งซ้ำ while ใช้เมื่อไม่รู้จำนวนรอบ for ใช้เมื่อวนตามช่วงตัวเลขหรือตามสมาชิก ทุกโจทย์ในบทนี้คือการเลือกว่าจะจำค่าอะไรไว้ระหว่างวน</p>
-<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch4s0">while</a></li><li><a href="#" data-sec="ch4s1">while True กับ break</a></li><li><a href="#" data-sec="ch4s2">for กับ range</a></li><li><a href="#" data-sec="ch4s3">for กับสตริงและลิสต์</a></li><li><a href="#" data-sec="ch4s4">รูปแบบตัวแปรสะสม</a></li><li><a href="#" data-sec="ch4s5">ทดสอบจำนวนเฉพาะด้วย break และ for-else</a></li><li><a href="#" data-sec="ch4s6">bisection: หาคำตอบด้วยการแบ่งครึ่ง</a></li><li><a href="#" data-sec="ch4s7">ลำดับที่เปลี่ยนตามกฎ: Collatz, ห.ร.ม.</a></li><li><a href="#" data-sec="ch4s8">สุ่มตัวเลข</a></li><li><a href="#" data-sec="ch4s9">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
+<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#ch4s0" data-sec="ch4s0">while</a></li><li><a href="#ch4s1" data-sec="ch4s1">while True กับ break</a></li><li><a href="#ch4s2" data-sec="ch4s2">for กับ range</a></li><li><a href="#ch4s3" data-sec="ch4s3">for กับสตริงและลิสต์</a></li><li><a href="#ch4s4" data-sec="ch4s4">รูปแบบตัวแปรสะสม</a></li><li><a href="#ch4s5" data-sec="ch4s5">ทดสอบจำนวนเฉพาะด้วย break และ for-else</a></li><li><a href="#ch4s6" data-sec="ch4s6">bisection: หาคำตอบด้วยการแบ่งครึ่ง</a></li><li><a href="#ch4s7" data-sec="ch4s7">ลำดับที่เปลี่ยนตามกฎ: Collatz, ห.ร.ม.</a></li><li><a href="#ch4s8" data-sec="ch4s8">สุ่มตัวเลข</a></li><li><a href="#ch4s9" data-sec="ch4s9">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
 <section class="lsec" id="ch4s0"><h3>1. while</h3><p>ทำซ้ำตราบที่เงื่อนไขเป็นจริง ภายในต้องมีอะไรที่ทำให้เงื่อนไขเป็นเท็จได้ ไม่เช่นนั้นวนไม่จบ (grader จะได้ T)</p><div class="ex"><pre class="code"><code>n = 1
 while n &lt; 100:
     n = n * 2
@@ -571,12 +579,12 @@ print(a)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pr
 random.seed(1)
 print(random.randint(1, 6), random.random() &lt; 1)</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>2 True</pre></div></div><p><code>random.randint(a, b)</code> ได้จำนวนเต็มสุ่มตั้งแต่ a ถึง b (รวม b) ใช้ในเกมทายตัวเลข</p></section><section class="lsec" id="ch4s9"><h3>10. แนวคิดที่ใช้บ่อยในบทนี้</h3><ul><li><strong>อ่านข้อมูลไม่รู้จำนวน</strong>: <code>while True</code> + <code>break</code> เมื่อเจอตัวปิด (<code>q</code>, <code>-1</code>, <code>end</code>)</li><li><strong>Run-Length Encoding</strong>: เดินด้วย index สองตัว i กับ j ให้ j วิ่งไปจนเจออักขระที่ต่าง แล้วนับ <code>j - i</code></li><li><strong>นับคำในข้อความ</strong>: แทนเครื่องหมายวรรคตอนด้วยช่องว่างก่อน <code>split()</code> แล้ว <code>count</code></li><li><strong>วาดรูปด้วยตัวอักษร</strong>: หาสูตรจำนวนจุดและดาวของแถวที่ i เช่น <code>"." * (h-1-i) + "*" + "." * (2*i-1) + "*"</code></li><li><strong>สลับบทบาทตามรอบคู่คี่</strong>: <code>if i % 2 == 0</code> (Zig-Zag)</li><li><strong>โจทย์ที่มี (Function)</strong>: ใช้ def, return และ exec(input()) ตามบทที่ 1 หัวข้อ "ฟังก์ชันเบื้องต้น" (ฟังก์ชันที่ให้คืนค่าต้อง return ไม่ print ส่วน main() อ่าน input แล้ว print)</li></ul></section>
 <div class="drill"><h3>ฝึกบทนี้</h3><div class="practice"><span>โจทย์อาจารย์</span><button class="plink" data-pid="04_Loop_001">4.1 Flowchart: Loop</button><button class="plink" data-pid="04_Loop_002">4.2 Flowchart: Partition</button><button class="plink" data-pid="04_Loop_01">4.3 ค่าเฉลี่ย</button><button class="plink" data-pid="04_Loop_02">4.4 การประมาณค่า log₁₀ a ด้วย bisection (แบบที่ 1)</button><button class="plink" data-pid="04_Loop_03">4.5 ตรวจคำตอบปรนัย</button><button class="plink" data-pid="04_Loop_F03">4.6 ตรวจคำตอบปรนัย (Function)</button><button class="plink" data-pid="04_Loop_04">4.7 วงเล็บเปิดปิด</button><button class="plink" data-pid="04_Loop_05">4.8 นับจำนวนคำที่สนใจ</button><button class="plink" data-pid="04_Loop_06">4.9 วาดสามเหลี่ยมสูง h</button><button class="plink" data-pid="04_Loop_F06">4.10 วาดสามเหลี่ยมสูง h (Function)</button><button class="plink" data-pid="04_Loop_10">4.11 การประมาณค่า log₁₀ a ด้วย bisection (แบบที่ 2)</button><button class="plink" data-pid="04_Loop_11">4.12 Run-Length Encoding</button><button class="plink" data-pid="04_Loop_F11">4.13 Run-Length Encoding (Function)</button><button class="plink" data-pid="04_Loop_12">4.14 Zig-Zag / Zag-Zig (แบบที่ 1)</button><button class="plink" data-pid="04_Loop_20">4.15 Zig-Zag / Zag-Zig (แบบที่ 2)</button></div><div class="practice"><span>โจทย์ฝึก</span><button class="plink" data-pid="4.1">4.1 Collatz</button><button class="plink" data-pid="4.2">4.2 จำนวนเฉพาะ</button><button class="plink" data-pid="4.3">4.3 นับสระ</button><button class="plink" data-pid="4.4">4.4 ห.ร.ม. และ ค.ร.น.</button><button class="plink" data-pid="4.5">4.5 รากดิจิทัล</button><button class="plink" data-pid="4.6">4.6 รากที่สามด้วย bisection</button></div></div>
-<div class="pager"><a href="#" data-ch="3">← บทที่ 3 Selection</a><a href="#" data-ch="5">บทที่ 5 List Processing →</a></div>
+<div class="pager"><a href="#ch3" data-ch="3">← บทที่ 3 Selection</a><a href="#ch5" data-ch="5">บทที่ 5 List Processing →</a></div>
 </article>
 <article class="lesson" id="ch5" hidden>
 <header><span class="num">บทที่ 5</span><h2>List Processing</h2></header>
 <p class="lintro">ลิสต์เก็บข้อมูลหลายตัวไว้ประมวลผลภายหลัง บทนี้คือวิธีอ่านข้อมูลเข้าลิสต์ วนประมวลผล ค้นหา เรียงลำดับ และกับดักเรื่องการแก้ลิสต์</p>
-<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch5s0">อ่านข้อมูลเข้าลิสต์ 3 แบบ</a></li><li><a href="#" data-sec="ch5s1">วนด้วยสมาชิกหรือวนด้วย index</a></li><li><a href="#" data-sec="ch5s2">ค้นหา</a></li><li><a href="#" data-sec="ch5s3">sort กับ sorted</a></li><li><a href="#" data-sec="ch5s4">เรียงตามเกณฑ์ที่ต้องการ</a></li><li><a href="#" data-sec="ch5s5">list comprehension</a></li><li><a href="#" data-sec="ch5s6">กับดัก: แก้ลิสต์ขณะวน</a></li><li><a href="#" data-sec="ch5s7">กับดัก: สองชื่อ ลิสต์เดียว</a></li><li><a href="#" data-sec="ch5s8">ฮิสโตแกรม: นับด้วยลิสต์</a></li><li><a href="#" data-sec="ch5s9">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
+<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#ch5s0" data-sec="ch5s0">อ่านข้อมูลเข้าลิสต์ 3 แบบ</a></li><li><a href="#ch5s1" data-sec="ch5s1">วนด้วยสมาชิกหรือวนด้วย index</a></li><li><a href="#ch5s2" data-sec="ch5s2">ค้นหา</a></li><li><a href="#ch5s3" data-sec="ch5s3">sort กับ sorted</a></li><li><a href="#ch5s4" data-sec="ch5s4">เรียงตามเกณฑ์ที่ต้องการ</a></li><li><a href="#ch5s5" data-sec="ch5s5">list comprehension</a></li><li><a href="#ch5s6" data-sec="ch5s6">กับดัก: แก้ลิสต์ขณะวน</a></li><li><a href="#ch5s7" data-sec="ch5s7">กับดัก: สองชื่อ ลิสต์เดียว</a></li><li><a href="#ch5s8" data-sec="ch5s8">ฮิสโตแกรม: นับด้วยลิสต์</a></li><li><a href="#ch5s9" data-sec="ch5s9">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
 <section class="lsec" id="ch5s0"><h3>1. อ่านข้อมูลเข้าลิสต์ 3 แบบ</h3><p><strong>แบบที่ 1 บอกจำนวนก่อน</strong></p><div class="ex"><pre class="code"><code>n = int(input())
 x = []
 for i in range(n):
@@ -658,12 +666,12 @@ print(c)
 print([d for d in range(10) if c[d] == 0])</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>[4, 0, 0, 0, 0, 1, 1, 1, 3, 5]
 [1, 2, 3, 4]</pre></div></div></section><section class="lsec" id="ch5s9"><h3>10. แนวคิดที่ใช้บ่อยในบทนี้</h3><ul><li><strong>ไม่ซ้ำ/จำนวนค่าที่ต่างกัน</strong>: เรียงก่อน แล้วนับคู่ติดกันที่ไม่เท่ากัน + 1 หรือสร้างลิสต์ใหม่ใส่เฉพาะตัวที่ <code>not in</code></li><li><strong>ยอด (peak)</strong>: <code>x[i] &gt; x[i-1] and x[i] &gt; x[i+1]</code> สำหรับ i ตั้งแต่ 1 ถึง len−2</li><li><strong>ใกล้จุดกำเนิดเป็นอันดับ k</strong>: เก็บ <code>[ระยะ, ลำดับ, x, y]</code> แล้ว sort หยิบ index k−1</li><li><strong>เพิ่มหน้า/เพิ่มหลังสลับกัน</strong>: <code>insert(0, e)</code> กับ <code>append(e)</code> ตาม <code>i % 2</code></li><li><strong>ตัดไพ่/กรีดไพ่</strong>: slice ครึ่งหน้าครึ่งหลัง แล้วต่อหรือสลับแทรก</li><li><strong>คิว</strong>: เก็บรายการรอในลิสต์ <code>append</code> เข้าท้าย <code>pop(0)</code> ออกหน้า</li><li><strong>โจทย์ที่มี (Function)</strong>: ใช้ def, return และ exec(input()) ตามบทที่ 1 หัวข้อ "ฟังก์ชันเบื้องต้น" (ฟังก์ชันที่ให้คืนค่าต้อง return ไม่ print ส่วน main() อ่าน input แล้ว print)</li></ul></section>
 <div class="drill"><h3>ฝึกบทนี้</h3><div class="practice"><span>โจทย์อาจารย์</span><button class="plink" data-pid="05_List_11">5.1 Missing Digits</button><button class="plink" data-pid="05_List_F11">5.2 Missing Digits (Function)</button><button class="plink" data-pid="05_List_12">5.3 ชื่อจริง - ชื่อเล่น</button><button class="plink" data-pid="05_List_13">5.4 เพิ่มหลัง - เพิ่มหน้า</button><button class="plink" data-pid="05_List_14">5.5 นับจำนวนยอด</button><button class="plink" data-pid="05_List_F14">5.6 ตำแหน่งของยอด (Function)</button><button class="plink" data-pid="05_List_15">5.7 จำนวนข้อมูลที่มีค่าต่างกัน</button><button class="plink" data-pid="05_List_16">5.8 Collatz</button><button class="plink" data-pid="05_List_21">5.9 Upgrade</button><button class="plink" data-pid="05_List_22">5.10 Upgrade (อีกครั้ง)</button><button class="plink" data-pid="05_List_F22">5.11 Upgrade (อีกครั้ง) (Function)</button><button class="plink" data-pid="05_List_23">5.12 จุดที่ใกล้จุดกำเนิดที่สุดเป็นอันดับสาม</button><button class="plink" data-pid="05_List_31">5.13 Cut &amp; Shuffle</button><button class="plink" data-pid="05_List_32">5.14 บัตรคิว</button></div><div class="practice"><span>โจทย์ฝึก</span><button class="plink" data-pid="5.1">5.1 ค่าเฉลี่ยตัดหัวท้าย</button><button class="plink" data-pid="5.2">5.2 ช่วงเพิ่มขึ้นที่ยาวที่สุด</button><button class="plink" data-pid="5.3">5.3 อ่านจนเจอ -1</button><button class="plink" data-pid="5.4">5.4 ตัดตัวซ้ำ</button><button class="plink" data-pid="5.5">5.5 ค้นหาทุกตำแหน่ง</button><button class="plink" data-pid="5.6">5.6 k ค่ามากสุด</button></div></div>
-<div class="pager"><a href="#" data-ch="4">← บทที่ 4 Repetition</a><a href="#" data-ch="6">บทที่ 6 Function →</a></div>
+<div class="pager"><a href="#ch4" data-ch="4">← บทที่ 4 Repetition</a><a href="#ch6" data-ch="6">บทที่ 6 Function →</a></div>
 </article>
 <article class="lesson" id="ch6" hidden>
 <header><span class="num">บทที่ 6</span><h2>Function</h2></header>
 <p class="lintro">ฟังก์ชันคือชุดคำสั่งที่ตั้งชื่อไว้ รับข้อมูลเข้า (พารามิเตอร์) แล้วคืนผล (return) พื้นฐานที่ต้องใช้ทำโจทย์ (Function) มีสรุปไว้แล้วในบทที่ 1 บทนี้ลงรายละเอียดเต็ม ทั้ง def, return และบรรทัด exec(input()) ที่ grader ใช้ตรวจ</p>
-<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch6s0">ฟังก์ชันคืออะไร: เครื่องรับของแล้วส่งของกลับ</a></li><li><a href="#" data-sec="ch6s1">ลำดับการทำงานเมื่อเรียกฟังก์ชัน</a></li><li><a href="#" data-sec="ch6s2">return กับ print ต่างกันอย่างไร (สำคัญที่สุด)</a></li><li><a href="#" data-sec="ch6s3">exec(input()) คืออะไร: grader ตรวจโจทย์ฟังก์ชันอย่างไร</a></li><li><a href="#" data-sec="ch6s4">ทำไมต้อง return ไม่ใช่ print: ดูจากมุม grader</a></li><li><a href="#" data-sec="ch6s5">ห้ามใช้ input() ในฟังก์ชัน</a></li><li><a href="#" data-sec="ch6s6">ขั้นตอนทำโจทย์ฟังก์ชันให้ผ่าน</a></li><li><a href="#" data-sec="ch6s7">ตัวอย่างทำครบหนึ่งข้อ</a></li><li><a href="#" data-sec="ch6s8">คืนหลายค่า และคืนค่าความจริง</a></li><li><a href="#" data-sec="ch6s9">return เร็วเพื่อจบทันที</a></li><li><a href="#" data-sec="ch6s10">ตัวแปร local และการส่งลิสต์เข้าฟังก์ชัน</a></li><li><a href="#" data-sec="ch6s11">ฟังก์ชันเรียกฟังก์ชัน</a></li><li><a href="#" data-sec="ch6s12">ฐานสองกับฐานอื่น</a></li><li><a href="#" data-sec="ch6s13">ข้อผิดพลาดที่พบบ่อยในโจทย์ฟังก์ชัน</a></li><li><a href="#" data-sec="ch6s14">ลองทำ: ฝึกก่อนเข้าแบบฝึกหัด</a></li></ol></nav>
+<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#ch6s0" data-sec="ch6s0">ฟังก์ชันคืออะไร: เครื่องรับของแล้วส่งของกลับ</a></li><li><a href="#ch6s1" data-sec="ch6s1">ลำดับการทำงานเมื่อเรียกฟังก์ชัน</a></li><li><a href="#ch6s2" data-sec="ch6s2">return กับ print ต่างกันอย่างไร (สำคัญที่สุด)</a></li><li><a href="#ch6s3" data-sec="ch6s3">exec(input()) คืออะไร: grader ตรวจโจทย์ฟังก์ชันอย่างไร</a></li><li><a href="#ch6s4" data-sec="ch6s4">ทำไมต้อง return ไม่ใช่ print: ดูจากมุม grader</a></li><li><a href="#ch6s5" data-sec="ch6s5">ห้ามใช้ input() ในฟังก์ชัน</a></li><li><a href="#ch6s6" data-sec="ch6s6">ขั้นตอนทำโจทย์ฟังก์ชันให้ผ่าน</a></li><li><a href="#ch6s7" data-sec="ch6s7">ตัวอย่างทำครบหนึ่งข้อ</a></li><li><a href="#ch6s8" data-sec="ch6s8">คืนหลายค่า และคืนค่าความจริง</a></li><li><a href="#ch6s9" data-sec="ch6s9">return เร็วเพื่อจบทันที</a></li><li><a href="#ch6s10" data-sec="ch6s10">ตัวแปร local และการส่งลิสต์เข้าฟังก์ชัน</a></li><li><a href="#ch6s11" data-sec="ch6s11">ฟังก์ชันเรียกฟังก์ชัน</a></li><li><a href="#ch6s12" data-sec="ch6s12">ฐานสองกับฐานอื่น</a></li><li><a href="#ch6s13" data-sec="ch6s13">ข้อผิดพลาดที่พบบ่อยในโจทย์ฟังก์ชัน</a></li><li><a href="#ch6s14" data-sec="ch6s14">ลองทำ: ฝึกก่อนเข้าแบบฝึกหัด</a></li></ol></nav>
 <section class="lsec" id="ch6s0"><h3>1. ฟังก์ชันคืออะไร: เครื่องรับของแล้วส่งของกลับ</h3><p>ลองนึกถึงตู้กดน้ำ: ใส่เหรียญเข้าไป (ข้อมูลเข้า) ตู้ทำงานข้างใน แล้วส่งน้ำออกมา (ผลลัพธ์) ฟังก์ชันก็เหมือนกัน</p><pre class="code"><code>def area(w, h):      # 1) ชื่อฟังก์ชัน area รับของ 2 อย่าง ชื่อ w กับ h
     a = w * h        # 2) ทำงานข้างใน (ต้องย่อหน้า)
     return a         # 3) ส่งผลกลับไปให้คนเรียก</code></pre><p>ส่วนประกอบที่ต้องมี:</p><ul><li><code>def</code> คำบอก Python ว่า "กำลังสร้างฟังก์ชัน"</li><li>ชื่อฟังก์ชัน เช่น <code>area</code> ต้องตรงกับที่โจทย์กำหนดทุกตัวอักษร</li><li>พารามิเตอร์ในวงเล็บ เช่น <code>(w, h)</code> คือชื่อเรียกของที่ส่งเข้ามา คั่นด้วยจุลภาค ไม่มีก็เว้นว่าง <code>()</code> ได้</li><li><code>:</code> ท้ายบรรทัด แล้วทุกบรรทัดของฟังก์ชันต้องย่อหน้าเข้าไป (4 ช่อง)</li><li><code>return ค่า</code> ส่งผลลัพธ์กลับ</li></ul><p>การ <code>def</code> เป็นแค่การ "สร้าง" ฟังก์ชัน ยังไม่ทำงาน ฟังก์ชันจะทำงานก็ต่อเมื่อถูกเรียก เช่น <code>area(3, 4)</code></p><div class="ex"><pre class="code"><code>def area(w, h):
@@ -812,12 +820,12 @@ print(bin(int("100101", 2) + int("11001", 2))[2:])</code></pre><div class="xio i
 
 exec(input().strip())</code></pre><div class="xio iin"><span>input</span><pre>print(area(3, 4))</pre></div><div class="xio iout"><span>ผลลัพธ์ (error)</span><pre><span class="err">NameError: name 'area' is not defined</span></pre></div></div></section><section class="lsec" id="ch6s14"><h3>15. ลองทำ: ฝึกก่อนเข้าแบบฝึกหัด</h3><p>ลองเขียนเองบนหน้า Grader แล้วทดสอบด้วยปุ่ม <strong>รันกับ input ด้านล่าง</strong> (ข้อนี้ไม่มีการตรวจ เป็นการซ้อมมือ)</p><ol><li><code>square(n)</code> คืน n ยกกำลังสอง ทดสอบด้วย <code>print(square(7))</code> ต้องได้ <code>49</code></li><li><code>max3(a, b, c)</code> คืนค่ามากสุดของสามค่าโดยใช้ if ทดสอบ <code>print(max3(4, 9, 2), max3(5, 5, 1))</code> ต้องได้ <code>9 5</code></li><li><code>count_vowels(s)</code> คืนจำนวนสระ a e i o u ในสตริง ทดสอบ <code>print(count_vowels("programming"))</code> ต้องได้ <code>3</code></li><li><code>evens(x)</code> คืนลิสต์ใหม่ที่มีแต่เลขคู่จากลิสต์ x และห้ามแก้ x ทดสอบ <code>x = [1, 2, 3, 4]; e = evens(x); print(x, e)</code> ต้องได้ <code>[1, 2, 3, 4] [2, 4]</code></li></ol><p>พอทำ 4 ข้อนี้ได้ ให้ไปทำแบบฝึกหัดของบทนี้ด้านล่างได้เลย เริ่มจาก "ฟังก์ชันสถิติ" กับ "ฟังก์ชันจำนวนเฉพาะ" แล้วถ้าติดตรงไหน เปิดแท็บเฉลยดูคำอธิบายทีละขั้นได้</p></section>
 <div class="drill"><h3>ฝึกบทนี้</h3><div class="practice"><span>โจทย์อาจารย์</span><button class="plink" data-pid="06_Func_11">6.1 Binary Adder</button><button class="plink" data-pid="06_Func_12">6.2 Next Prime</button><button class="plink" data-pid="06_Func_21">6.3 การเรียกใช้ฟังก์ชัน</button><button class="plink" data-pid="06_Func_22">6.4 สามฟังก์ชันเกี่ยวกับระยะ</button><button class="plink" data-pid="06_Func_23">6.5 Four_Functions</button><button class="plink" data-pid="06_Func_31">6.6 Refactor</button></div><div class="practice"><span>โจทย์ฝึก</span><button class="plink" data-pid="6.1">6.1 ฟังก์ชันสถิติ</button><button class="plink" data-pid="6.2">6.2 แก้ลิสต์เดิมหรือสร้างใหม่</button><button class="plink" data-pid="6.3">6.3 ฟังก์ชันจำนวนเฉพาะ</button><button class="plink" data-pid="6.4">6.4 รวมลิสต์ที่เรียงแล้ว</button><button class="plink" data-pid="6.5">6.5 clamp และผลรวมสะสม</button></div></div>
-<div class="pager"><a href="#" data-ch="5">← บทที่ 5 List Processing</a><a href="#" data-ch="7">บทที่ 7 String Processing →</a></div>
+<div class="pager"><a href="#ch5" data-ch="5">← บทที่ 5 List Processing</a><a href="#ch7" data-ch="7">บทที่ 7 String Processing →</a></div>
 </article>
 <article class="lesson" id="ch7" hidden>
 <header><span class="num">บทที่ 7</span><h2>String Processing</h2></header>
 <p class="lintro">ประมวลผลข้อความ: ใช้ method ของสตริง สร้างสตริงใหม่ทีละตัว เข้ารหัสแบบเลื่อนตัวอักษร และอ่านเขียนแฟ้ม</p>
-<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch7s0">method ของสตริง</a></li><li><a href="#" data-sec="ch7s1">สร้างสตริงใหม่ทีละตัว</a></li><li><a href="#" data-sec="ch7s2">เลื่อนตัวอักษร: Caesar และ ROT13</a></li><li><a href="#" data-sec="ch7s3">ทำความสะอาดข้อความก่อนประมวลผล</a></li><li><a href="#" data-sec="ch7s4">camelCase และ capitalize</a></li><li><a href="#" data-sec="ch7s5">Anagram: เรียงตัวอักษร</a></li><li><a href="#" data-sec="ch7s6">อ่านแฟ้ม</a></li><li><a href="#" data-sec="ch7s7">ผสานสองแฟ้มที่เรียงแล้ว</a></li><li><a href="#" data-sec="ch7s8">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
+<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#ch7s0" data-sec="ch7s0">method ของสตริง</a></li><li><a href="#ch7s1" data-sec="ch7s1">สร้างสตริงใหม่ทีละตัว</a></li><li><a href="#ch7s2" data-sec="ch7s2">เลื่อนตัวอักษร: Caesar และ ROT13</a></li><li><a href="#ch7s3" data-sec="ch7s3">ทำความสะอาดข้อความก่อนประมวลผล</a></li><li><a href="#ch7s4" data-sec="ch7s4">camelCase และ capitalize</a></li><li><a href="#ch7s5" data-sec="ch7s5">Anagram: เรียงตัวอักษร</a></li><li><a href="#ch7s6" data-sec="ch7s6">อ่านแฟ้ม</a></li><li><a href="#ch7s7" data-sec="ch7s7">ผสานสองแฟ้มที่เรียงแล้ว</a></li><li><a href="#ch7s8" data-sec="ch7s8">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
 <section class="lsec" id="ch7s0"><h3>1. method ของสตริง</h3><p>ทุก method คืนสตริงใหม่ ตัวเดิมไม่เปลี่ยน ต้องเก็บผลกลับเอง เช่น <code>s = s.strip()</code></p><ul><li><code>lower()</code>, <code>upper()</code></li><li><code>strip()</code> ตัดช่องว่างหน้าหลัง (<code>lstrip</code>, <code>rstrip</code> ด้านเดียว, <code>strip(".")</code> ตัดตัวที่กำหนด)</li><li><code>find(sub)</code> ตำแหน่งแรก ไม่พบคืน −1, <code>find(sub, start)</code> เริ่มค้นที่ start</li><li><code>replace(a, b)</code> แทนที่ทุกตัว, <code>count(sub)</code> นับ (ไม่ทับกัน)</li><li><code>startswith</code>, <code>endswith</code>, <code>isdigit</code>, <code>isalpha</code>, <code>isupper</code>, <code>islower</code></li></ul><div class="ex"><pre class="code"><code>s = "  Hello, World  "
 t = s.strip()
 print(repr(t), t.lower(), t.upper())
@@ -884,12 +892,12 @@ while a != "" or b != "":
         print(b, end=" "); b = f2.readline().strip()
 print()</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>1 2 3 4 9 10 </pre></div></div></section><section class="lsec" id="ch7s8"><h3>9. แนวคิดที่ใช้บ่อยในบทนี้</h3><ul><li><strong>ตรวจหลายเงื่อนไขของสตริง</strong> (รหัสผ่าน, DNA): วนครั้งเดียวตั้งธงหลายตัว แล้วรวบรวมข้อความที่ขาดเป็นลิสต์ตามลำดับ</li><li><strong>หาลำดับ 4 ตัวติดกัน</strong>: วน <code>for i in range(len(s) - 3)</code> ตรวจ <code>s[i:i+4]</code></li><li><strong>reverse complement</strong>: แปลงทีละตัวด้วยตาราง แล้วกลับลำดับ</li><li><strong>นับคู่ที่ทับกันได้</strong> (<code>AA</code> ใน <code>AAAA</code> ได้ 3): วนตรวจทุกตำแหน่ง ไม่ใช้ <code>count</code> เพราะ count ไม่นับทับกัน</li><li><strong>พหูพจน์</strong>: ตรวจตัวท้ายด้วย <code>s[-1]</code>, <code>s[-2:]</code></li></ul></section>
 <div class="drill"><h3>ฝึกบทนี้</h3><div class="practice"><span>โจทย์อาจารย์</span><button class="plink" data-pid="07_StrFile_11">7.1 Singular → Plural</button><button class="plink" data-pid="07_StrFile_13">7.2 camelCase</button><button class="plink" data-pid="07_StrFile_21">7.3 ROT-13</button><button class="plink" data-pid="07_StrFile_22">7.4 Anagram</button><button class="plink" data-pid="07_StrFile_23">7.5 วิเคราะห์คะแนนของนิสิตบางกลุ่มในแฟ้ม</button><button class="plink" data-pid="07_StrFile_31">7.6 DNA</button><button class="plink" data-pid="07_StrFile_32">7.7 Password Strength</button><button class="plink" data-pid="07_StrFile_33">7.8 File Merge</button></div><div class="practice"><span>โจทย์ฝึก</span><button class="plink" data-pid="7.1">7.1 รหัสซีซาร์</button><button class="plink" data-pid="7.2">7.2 บีบอัดแบบนับซ้ำ</button><button class="plink" data-pid="7.3">7.3 ประโยคพาลินโดรม</button><button class="plink" data-pid="7.4">7.4 ตัวแรกพิมพ์ใหญ่</button><button class="plink" data-pid="7.5">7.5 ตรวจรหัสผ่าน</button></div></div>
-<div class="pager"><a href="#" data-ch="6">← บทที่ 6 Function</a><a href="#" data-ch="8">บทที่ 8 Basic Dict →</a></div>
+<div class="pager"><a href="#ch6" data-ch="6">← บทที่ 6 Function</a><a href="#ch8" data-ch="8">บทที่ 8 Basic Dict →</a></div>
 </article>
 <article class="lesson" id="ch8" hidden>
 <header><span class="num">บทที่ 8</span><h2>Basic Dict</h2></header>
 <p class="lintro">dict เก็บคู่ key: value ค้นด้วย key ได้ทันทีโดยไม่ต้องวนหา เหมาะกับการนับ การจับคู่ และตารางแปลงค่า</p>
-<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch8s0">สร้าง อ่าน เพิ่ม แก้</a></li><li><a href="#" data-sec="ch8s1">KeyError และ get</a></li><li><a href="#" data-sec="ch8s2">รูปแบบการนับ</a></li><li><a href="#" data-sec="ch8s3">วนตาม dict</a></li><li><a href="#" data-sec="ch8s4">เรียงตาม value</a></li><li><a href="#" data-sec="ch8s5">dict เป็นตารางจับคู่สองทาง</a></li><li><a href="#" data-sec="ch8s6">value เป็นลิสต์: จัดกลุ่ม</a></li><li><a href="#" data-sec="ch8s7">dict กับลิสต์: ทำไมเร็วกว่า</a></li><li><a href="#" data-sec="ch8s8">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
+<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#ch8s0" data-sec="ch8s0">สร้าง อ่าน เพิ่ม แก้</a></li><li><a href="#ch8s1" data-sec="ch8s1">KeyError และ get</a></li><li><a href="#ch8s2" data-sec="ch8s2">รูปแบบการนับ</a></li><li><a href="#ch8s3" data-sec="ch8s3">วนตาม dict</a></li><li><a href="#ch8s4" data-sec="ch8s4">เรียงตาม value</a></li><li><a href="#ch8s5" data-sec="ch8s5">dict เป็นตารางจับคู่สองทาง</a></li><li><a href="#ch8s6" data-sec="ch8s6">value เป็นลิสต์: จัดกลุ่ม</a></li><li><a href="#ch8s7" data-sec="ch8s7">dict กับลิสต์: ทำไมเร็วกว่า</a></li><li><a href="#ch8s8" data-sec="ch8s8">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
 <section class="lsec" id="ch8s0"><h3>1. สร้าง อ่าน เพิ่ม แก้</h3><div class="ex"><pre class="code"><code>d = {"ann": 72, "bob": 91}
 print(d["ann"], len(d))
 d["cat"] = 60          # key ใหม่: เพิ่ม
@@ -951,12 +959,12 @@ for k in g:
 bear: Ted, Yogi
 dog: Pongo</pre></div></div></section><section class="lsec" id="ch8s7"><h3>8. dict กับลิสต์: ทำไมเร็วกว่า</h3><p><code>x in ลิสต์</code> ต้องไล่ดูทีละตัว ถ้าลิสต์มีแสนตัว ทำหมื่นครั้งจะช้ามาก ส่วน <code>k in dict</code> และ <code>d[k]</code> ใช้เวลาเกือบคงที่ไม่ว่า dict จะใหญ่แค่ไหน โจทย์ที่ข้อมูลเยอะและค้นบ่อยจึงควรใช้ dict หรือ set</p></section><section class="lsec" id="ch8s8"><h3>9. แนวคิดที่ใช้บ่อยในบทนี้</h3><ul><li><strong>นับ แล้วหาตัวมากสุด</strong>: นับใส่ dict แล้วหา <code>max(d.values())</code> จากนั้นเลือก key ที่เท่ากับค่านั้น เรียงตามชื่อถ้าเสมอ</li><li><strong>ยอดขาย</strong>: dict ราคา + dict ยอดสะสม ข้ามสินค้าที่ไม่อยู่ในตารางราคา</li><li><strong>ระบบสต็อก/คำสั่ง</strong>: อ่านคำสั่งทีละบรรทัด <code>split()</code> แล้วแยกตามคำแรก</li><li><strong>ตารางแปลงรหัส</strong> (Texting, Morse): dict จากอักขระไปเป็นรหัส และสร้าง dict กลับทิศ</li><li><strong>กระเป๋าเงิน</strong>: dict มูลค่า → จำนวน จ่ายแบบใช้ธนบัตรใหญ่ก่อน <code>for k in sorted(d)[::-1]</code></li></ul></section>
 <div class="drill"><h3>ฝึกบทนี้</h3><div class="practice"><span>โจทย์อาจารย์</span><button class="plink" data-pid="08_Dict_11">8.1 สองฟังก์ชันเกี่ยวกับ dict</button><button class="plink" data-pid="08_Dict_12">8.2 ชื่อจริง - ชื่อเล่น</button><button class="plink" data-pid="08_Dict_21">8.3 นับตัวอักษร</button><button class="plink" data-pid="08_Dict_22">8.4 ยอดขายไอศกรีม</button><button class="plink" data-pid="08_Dict_23">8.5 สมุดหน้าเหลือง</button><button class="plink" data-pid="08_Dict_24">8.6 Texting</button><button class="plink" data-pid="08_Dict_31">8.7 กระแสเงินสด</button></div><div class="practice"><span>โจทย์ฝึก</span><button class="plink" data-pid="8.1">8.1 นับคำ</button><button class="plink" data-pid="8.2">8.2 สมุดโทรศัพท์</button><button class="plink" data-pid="8.3">8.3 ตัวอักษรที่พบบ่อยที่สุด</button><button class="plink" data-pid="8.4">8.4 นับคะแนนเลือกตั้ง</button><button class="plink" data-pid="8.5">8.5 สต็อกสินค้า</button></div></div>
-<div class="pager"><a href="#" data-ch="7">← บทที่ 7 String Processing</a><a href="#" data-ch="9">บทที่ 9 Nested Loop &amp; Nested List →</a></div>
+<div class="pager"><a href="#ch7" data-ch="7">← บทที่ 7 String Processing</a><a href="#ch9" data-ch="9">บทที่ 9 Nested Loop &amp; Nested List →</a></div>
 </article>
 <article class="lesson" id="ch9" hidden>
 <header><span class="num">บทที่ 9</span><h2>Nested Loop &amp; Nested List</h2></header>
 <p class="lintro">วงวนซ้อนวงวน ใช้เมื่อต้องพิจารณาทุกคู่ ทุกแถวทุกคอลัมน์ หรือทำงานซ้ำภายในงานซ้ำ ลิสต์ซ้อนลิสต์ใช้เก็บตาราง</p>
-<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch9s0">วงวนซ้อน: นับรอบให้เป็น</a></li><li><a href="#" data-sec="ch9s1">ทุกคู่ และคู่ที่ไม่ซ้ำ</a></li><li><a href="#" data-sec="ch9s2">ออกจากวงวนซ้อน</a></li><li><a href="#" data-sec="ch9s3">ลิสต์ซ้อนลิสต์: ตาราง</a></li><li><a href="#" data-sec="ch9s4">อ่านตารางจาก input</a></li><li><a href="#" data-sec="ch9s5">กับดัก: [[0] * c] * r</a></li><li><a href="#" data-sec="ch9s6">ช่องข้างเคียงในตาราง</a></li><li><a href="#" data-sec="ch9s7">แยกตัวประกอบ</a></li><li><a href="#" data-sec="ch9s8">comprehension ซ้อน</a></li><li><a href="#" data-sec="ch9s9">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
+<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#ch9s0" data-sec="ch9s0">วงวนซ้อน: นับรอบให้เป็น</a></li><li><a href="#ch9s1" data-sec="ch9s1">ทุกคู่ และคู่ที่ไม่ซ้ำ</a></li><li><a href="#ch9s2" data-sec="ch9s2">ออกจากวงวนซ้อน</a></li><li><a href="#ch9s3" data-sec="ch9s3">ลิสต์ซ้อนลิสต์: ตาราง</a></li><li><a href="#ch9s4" data-sec="ch9s4">อ่านตารางจาก input</a></li><li><a href="#ch9s5" data-sec="ch9s5">กับดัก: [[0] * c] * r</a></li><li><a href="#ch9s6" data-sec="ch9s6">ช่องข้างเคียงในตาราง</a></li><li><a href="#ch9s7" data-sec="ch9s7">แยกตัวประกอบ</a></li><li><a href="#ch9s8" data-sec="ch9s8">comprehension ซ้อน</a></li><li><a href="#ch9s9" data-sec="ch9s9">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
 <section class="lsec" id="ch9s0"><h3>1. วงวนซ้อน: นับรอบให้เป็น</h3><p>วงในทำครบทุกรอบ ต่อหนึ่งรอบของวงนอก</p><div class="ex"><pre class="code"><code>for i in range(3):
     for j in range(4):
         print(i * j, end=" ")
@@ -1040,12 +1048,12 @@ print([[e * 10 for e in row] for row in m])  # ตารางใหม่ขน
 [1, 2, 3, 4]
 [[10, 20], [30, 40]]</pre></div></div><p>ลำดับ <code>for</code> ใน comprehension เหมือนเขียนวงซ้อนจากบนลงล่าง</p></section><section class="lsec" id="ch9s9"><h3>10. แนวคิดที่ใช้บ่อยในบทนี้</h3><ul><li><strong>สามเหลี่ยมมุมฉากด้านเต็ม</strong>: วน a, b แล้วตรวจว่า a² + b² เป็นกำลังสองสมบูรณ์</li><li><strong>ผลรวมแถวและคอลัมน์ / เมทริกซ์คูณ</strong>: <code>m[i][k] * n[k][j]</code> สามชั้น</li><li><strong>รูปแบบตัวอักษรสองมิติ</strong>: สร้างตารางอักขระ แล้วเปลี่ยนเฉพาะช่องที่ต้องการ แล้ว join แต่ละแถว</li><li><strong>ค้นในตาราง</strong>: วนสองชั้น ใช้ฟังก์ชัน return เมื่อเจอ</li></ul></section>
 <div class="drill"><h3>ฝึกบทนี้</h3><div class="practice"><span>โจทย์อาจารย์</span><button class="plink" data-pid="09_Nested_11">9.1 Leading Space</button><button class="plink" data-pid="09_Nested_21">9.2 Naïve Factorization</button><button class="plink" data-pid="09_Nested_22">9.3 Matrix Multiplication</button><button class="plink" data-pid="09_Nested_25">9.4 Tiling Puzzle</button><button class="plink" data-pid="09_Nested_31">9.5 Primitive Pythagorean Triple</button><button class="plink" data-pid="09_Nested_32">9.6 First Fit &amp; Best Fit</button><button class="plink" data-pid="09_Nested_34">9.7 เติมเลขในตาราง</button></div><div class="practice"><span>โจทย์ฝึก</span><button class="plink" data-pid="9.1">9.1 สามเหลี่ยมสูตรคูณ</button><button class="plink" data-pid="9.2">9.2 คูณเมทริกซ์</button><button class="plink" data-pid="9.3">9.3 นับคู่ที่รวมได้ k</button><button class="plink" data-pid="9.4">9.4 เมทริกซ์สลับเปลี่ยน</button><button class="plink" data-pid="9.5">9.5 แถวและหลักที่ผลรวมมากสุด</button></div></div>
-<div class="pager"><a href="#" data-ch="8">← บทที่ 8 Basic Dict</a><a href="#" data-ch="10">บทที่ 10 Tuple &amp; Set →</a></div>
+<div class="pager"><a href="#ch8" data-ch="8">← บทที่ 8 Basic Dict</a><a href="#ch10" data-ch="10">บทที่ 10 Tuple &amp; Set →</a></div>
 </article>
 <article class="lesson" id="ch10" hidden>
 <header><span class="num">บทที่ 10</span><h2>Tuple &amp; Set</h2></header>
 <p class="lintro">tuple คือลิสต์ที่แก้ไม่ได้ ใช้เป็น key ของ dict และสมาชิกของ set ได้ set คือกลุ่มของไม่ซ้ำ ไม่มีลำดับ ตรวจสมาชิกได้เร็วมาก</p>
-<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch10s0">tuple</a></li><li><a href="#" data-sec="ch10s1">tuple เป็น key ของ dict</a></li><li><a href="#" data-sec="ch10s2">set: สร้างและใช้งาน</a></li><li><a href="#" data-sec="ch10s3">ตัวดำเนินการของ set</a></li><li><a href="#" data-sec="ch10s4">แปลงไปมา</a></li><li><a href="#" data-sec="ch10s5">dict ที่ value เป็น set</a></li><li><a href="#" data-sec="ch10s6">ตะแกรงเอราทอสเทนีส</a></li><li><a href="#" data-sec="ch10s7">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
+<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#ch10s0" data-sec="ch10s0">tuple</a></li><li><a href="#ch10s1" data-sec="ch10s1">tuple เป็น key ของ dict</a></li><li><a href="#ch10s2" data-sec="ch10s2">set: สร้างและใช้งาน</a></li><li><a href="#ch10s3" data-sec="ch10s3">ตัวดำเนินการของ set</a></li><li><a href="#ch10s4" data-sec="ch10s4">แปลงไปมา</a></li><li><a href="#ch10s5" data-sec="ch10s5">dict ที่ value เป็น set</a></li><li><a href="#ch10s6" data-sec="ch10s6">ตะแกรงเอราทอสเทนีส</a></li><li><a href="#ch10s7" data-sec="ch10s7">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
 <section class="lsec" id="ch10s0"><h3>1. tuple</h3><div class="ex"><pre class="code"><code>p = (3, 4)
 q = 5, 6             # ไม่ใส่วงเล็บก็ได้
 one = (7,)           # tuple หนึ่งตัวต้องมีจุลภาค
@@ -1091,12 +1099,12 @@ for k in range(2, int(n ** 0.5) + 1):
         cand -= set(range(k * k, n + 1, k))
 print(sorted(cand))</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]</pre></div></div></section><section class="lsec" id="ch10s7"><h3>8. แนวคิดที่ใช้บ่อยในบทนี้</h3><ul><li><strong>ไม่ซ้ำ / นับชนิด</strong>: <code>len(set(...))</code></li><li><strong>ของที่อยู่ในกลุ่มหนึ่งแต่ไม่อยู่ในอีกกลุ่ม</strong>: <code>A - B</code> แล้ว <code>sorted</code></li><li><strong>ทุกกลุ่มมีร่วมกัน</strong>: เริ่มจากกลุ่มแรก แล้ว <code>&amp;=</code> กับกลุ่มที่เหลือ</li><li><strong>คู่ที่ไม่สนลำดับ</strong>: เก็บเป็น <code>tuple(sorted((a, b)))</code> ใน set</li><li><strong>ตรวจเร็ว</strong>: ข้อมูลมาก ค้นบ่อย แปลงลิสต์เป็น set ก่อน</li></ul></section>
 <div class="drill"><h3>ฝึกบทนี้</h3><div class="practice"><span>โจทย์อาจารย์</span><button class="plink" data-pid="10_TSD_12">10.1 Union &amp; Intersection</button><button class="plink" data-pid="10_TSD_13">10.2 Winner</button><button class="plink" data-pid="10_TSD_14">10.3 ระบบฐานข้อมูล (Database)</button><button class="plink" data-pid="10_TSD_23">10.4 Total Playtime by Genre</button><button class="plink" data-pid="10_TSD_24">10.5 Cartoons</button><button class="plink" data-pid="10_TSD_26">10.6 Location Analysis</button><button class="plink" data-pid="10_TSD_27">10.7 Celebrity</button><button class="plink" data-pid="10_TSD_33">10.8 Polynomial Addition &amp; Multiplication</button><button class="plink" data-pid="10_TSD_35">10.9 ข้อมูลนิสิต (Student Info)</button><button class="plink" data-pid="10_TSD_37">10.10 เลือกภาควิชา (Dept Selection)</button><button class="plink" data-pid="10_TSD_38">10.11 Sky Train</button></div><div class="practice"><span>โจทย์ฝึก</span><button class="plink" data-pid="10.1">10.1 วิชาที่ลงเรียนร่วมกัน</button><button class="plink" data-pid="10.2">10.2 จัดอันดับคะแนน</button><button class="plink" data-pid="10.3">10.3 คำที่อยู่ในทุกบรรทัด</button><button class="plink" data-pid="10.4">10.4 จุดซ้ำ</button><button class="plink" data-pid="10.5">10.5 สมาชิกชมรม</button></div></div>
-<div class="pager"><a href="#" data-ch="9">← บทที่ 9 Nested Loop &amp; Nested List</a><a href="#" data-ch="11">บทที่ 11 NumPy →</a></div>
+<div class="pager"><a href="#ch9" data-ch="9">← บทที่ 9 Nested Loop &amp; Nested List</a><a href="#ch11" data-ch="11">บทที่ 11 NumPy →</a></div>
 </article>
 <article class="lesson" id="ch11" hidden>
 <header><span class="num">บทที่ 11</span><h2>NumPy</h2></header>
 <p class="lintro">NumPy คำนวณกับทั้งอาร์เรย์ทีเดียวโดยไม่ต้องเขียนวงวน โจทย์ในบทนี้มักกำหนดว่าห้ามใช้ for/while ต้องคิดเป็นการดำเนินการทั้งก้อน</p>
-<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch11s0">สร้างอาร์เรย์</a></li><li><a href="#" data-sec="ch11s1">รูปร่าง</a></li><li><a href="#" data-sec="ch11s2">index และ slice</a></li><li><a href="#" data-sec="ch11s3">fancy indexing และ boolean indexing</a></li><li><a href="#" data-sec="ch11s4">คำนวณทีละสมาชิก และ broadcasting</a></li><li><a href="#" data-sec="ch11s5">ยุบค่าด้วย axis</a></li><li><a href="#" data-sec="ch11s6">dot และ outer</a></li><li><a href="#" data-sec="ch11s7">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
+<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#ch11s0" data-sec="ch11s0">สร้างอาร์เรย์</a></li><li><a href="#ch11s1" data-sec="ch11s1">รูปร่าง</a></li><li><a href="#ch11s2" data-sec="ch11s2">index และ slice</a></li><li><a href="#ch11s3" data-sec="ch11s3">fancy indexing และ boolean indexing</a></li><li><a href="#ch11s4" data-sec="ch11s4">คำนวณทีละสมาชิก และ broadcasting</a></li><li><a href="#ch11s5" data-sec="ch11s5">ยุบค่าด้วย axis</a></li><li><a href="#ch11s6" data-sec="ch11s6">dot และ outer</a></li><li><a href="#ch11s7" data-sec="ch11s7">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
 <section class="lsec" id="ch11s0"><h3>1. สร้างอาร์เรย์</h3><pre class="code"><code>import numpy as np
 a = np.array([1, 2, 3])
 m = np.array([[1, 2, 3], [4, 5, 6]])
@@ -1139,12 +1147,12 @@ A = np.array([[1, 2], [3, 4]])
 np.dot(A, A)         # คูณเมทริกซ์ [[7 10] [15 22]]  (A @ A เหมือนกัน)
 a.reshape(-1, 1) * b # outer product ขนาด 3x3 (หรือ np.outer(a, b))</code></pre><p>ระยะทางระหว่างทุกคู่จุด: ใช้ broadcasting <code>x.reshape(-1, 1) - x</code> ได้ตารางผลต่างทุกคู่โดยไม่ต้องวน</p></section><section class="lsec" id="ch11s7"><h3>8. แนวคิดที่ใช้บ่อยในบทนี้</h3><ul><li><strong>แทนวงวนนับ</strong>: <code>np.sum(เงื่อนไข)</code></li><li><strong>เลือกแถวตามเงื่อนไข</strong>: <code>m[m[:, 0] &gt; 50]</code> แถวที่คอลัมน์แรกเกิน 50</li><li><strong>คะแนนรวมถ่วงน้ำหนัก</strong>: <code>np.dot(score, weight)</code> หรือ <code>np.sum(score * weight, axis=1)</code></li><li><strong>normalize</strong>: <code>(x - x.min()) / (x.max() - x.min())</code></li><li><strong>คัดค่าลงช่วง</strong>: <code>np.clip(x, lo, hi)</code> หรือ boolean assign</li></ul></section>
 <div class="drill"><h3>ฝึกบทนี้</h3><div class="practice"><span>โจทย์อาจารย์</span><button class="plink" data-pid="11_NumPy_11">11.1 ฟังก์ชันสั้น ๆ เกี่ยวกับ NumPy Indexing &amp; Slicing</button><button class="plink" data-pid="11_NumPy_12">11.2 ฟังก์ชันสั้น ๆ เกี่ยวกับการคำนวณอาเรย์กับค่าสเกลาร์</button><button class="plink" data-pid="11_NumPy_13">11.3 ฟังก์ชันการทำนายผลการเรียน</button><button class="plink" data-pid="11_NumPy_21">11.4 ฟังก์ชันสั้น ๆ เกี่ยวกับ slicing &amp; element-wise operation</button><button class="plink" data-pid="11_NumPy_22">11.5 ฟังก์ชันผลิตอาเรย์สูตรคูณ</button><button class="plink" data-pid="11_NumPy_23">11.6 ใครได้คะแนนรวมน้อยกว่าคะแนนเฉลี่ย</button><button class="plink" data-pid="11_NumPy_24">11.7 หาตำแหน่งของยอดด้วย NumPy</button></div><div class="practice"><span>โจทย์ฝึก</span><button class="plink" data-pid="11.1">11.1 คะแนนรวมถ่วงน้ำหนัก</button><button class="plink" data-pid="11.2">11.2 ผลรวมแถว หลัก และค่าเฉลี่ย</button><button class="plink" data-pid="11.3">11.3 จำนวนที่เกินค่าเฉลี่ยรายหลัก</button><button class="plink" data-pid="11.4">11.4 reshape แล้วสลับเปลี่ยน</button><button class="plink" data-pid="11.5">11.5 จุดที่ใกล้ที่สุด</button></div></div>
-<div class="pager"><a href="#" data-ch="10">← บทที่ 10 Tuple &amp; Set</a><a href="#" data-ch="12">บทที่ 12 Class →</a></div>
+<div class="pager"><a href="#ch10" data-ch="10">← บทที่ 10 Tuple &amp; Set</a><a href="#ch12" data-ch="12">บทที่ 12 Class →</a></div>
 </article>
 <article class="lesson" id="ch12" hidden>
 <header><span class="num">บทที่ 12</span><h2>Class</h2></header>
 <p class="lintro">class คือการสร้างชนิดข้อมูลใหม่ที่รวมข้อมูล (attribute) กับการกระทำ (method) ไว้ด้วยกัน แต่ละ object ที่สร้างจาก class มีข้อมูลของตัวเอง</p>
-<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#" data-sec="ch12s0">นิยาม class, __init__ และ self</a></li><li><a href="#" data-sec="ch12s1">method ที่คืน object ใหม่</a></li><li><a href="#" data-sec="ch12s2">dunder method: ทำให้ใช้ตัวดำเนินการได้</a></li><li><a href="#" data-sec="ch12s3">ลิสต์ของ object</a></li><li><a href="#" data-sec="ch12s4">attribute ที่เป็นลิสต์หรือ dict</a></li><li><a href="#" data-sec="ch12s5">ข้อผิดพลาดที่พบบ่อย</a></li><li><a href="#" data-sec="ch12s6">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
+<nav class="toc" aria-label="หัวข้อในบทนี้"><b>หัวข้อในบทนี้</b><ol><li><a href="#ch12s0" data-sec="ch12s0">นิยาม class, __init__ และ self</a></li><li><a href="#ch12s1" data-sec="ch12s1">method ที่คืน object ใหม่</a></li><li><a href="#ch12s2" data-sec="ch12s2">dunder method: ทำให้ใช้ตัวดำเนินการได้</a></li><li><a href="#ch12s3" data-sec="ch12s3">ลิสต์ของ object</a></li><li><a href="#ch12s4" data-sec="ch12s4">attribute ที่เป็นลิสต์หรือ dict</a></li><li><a href="#ch12s5" data-sec="ch12s5">ข้อผิดพลาดที่พบบ่อย</a></li><li><a href="#ch12s6" data-sec="ch12s6">แนวคิดที่ใช้บ่อยในบทนี้</a></li></ol></nav>
 <section class="lsec" id="ch12s0"><h3>1. นิยาม class, __init__ และ self</h3><div class="ex"><pre class="code"><code>class Point:
     def __init__(self, x, y):
         self.x = x          # attribute ของ object นี้
@@ -1208,7 +1216,7 @@ c1 = Cart(); c2 = Cart()
 c1.add("pen", 2); c1.add("pen", 1); c2.add("book", 1)
 print(c1.items, c2.items, c1.total({"pen": 10}))</code></pre><div class="xio iout"><span>ผลลัพธ์</span><pre>{'pen': 3} {'book': 1} 30</pre></div></div></section><section class="lsec" id="ch12s5"><h3>6. ข้อผิดพลาดที่พบบ่อย</h3><ul><li>ลืม <code>self</code> ในพารามิเตอร์ของ method: <code>TypeError ... takes 1 positional argument but 2 were given</code></li><li>ลืม <code>self.</code> หน้า attribute ภายใน method (กลายเป็นตัวแปร local)</li><li><code>__str__</code> ต้อง return สตริง ไม่ใช่ print</li><li><code>__lt__</code> ต้อง return True/False ห้ามคืนตัวเลข</li><li>method ที่โจทย์ให้ "แก้ตัวเอง" ต้องเปลี่ยน <code>self.</code> ส่วนที่ให้ "คืน object ใหม่" ห้ามแก้ self</li></ul></section><section class="lsec" id="ch12s6"><h3>7. แนวคิดที่ใช้บ่อยในบทนี้</h3><ul><li><strong>เขียนตามสเปกทีละ method</strong>: โจทย์ class ตรวจทีละ method ผ่าน exec ทดสอบแต่ละ method แยกกันได้</li><li><strong>เรียกใช้ method ตัวเองซ้ำ</strong>: <code>self.add(o.neg())</code> แทนการเขียนสูตรซ้ำ</li><li><strong>ทำให้อยู่ในรูปมาตรฐานตั้งแต่ __init__</strong> (เช่นตัดทอนเศษส่วน) แล้ว method อื่นง่ายขึ้น</li><li><strong>เรียงด้วย __lt__</strong>: เขียนเกณฑ์ทั้งหมดใน __lt__ ที่เดียว</li></ul></section>
 <div class="drill"><h3>ฝึกบทนี้</h3><div class="practice"><span>โจทย์อาจารย์</span><button class="plink" data-pid="12_Class_21">12.1 Class_Complex</button><button class="plink" data-pid="12_Class_22">12.2 คลาสของไพ่</button><button class="plink" data-pid="12_Class_23">12.3 ไพ่ใบถัดไป</button><button class="plink" data-pid="12_Class_31">12.4 จุดในสี่เหลี่ยมผืนผ้า</button><button class="plink" data-pid="12_Class_32">12.5 เรียงลำดับสี่เหลี่ยมผืนผ้าตามพื้นที่</button><button class="plink" data-pid="12_Class_33">12.6 Class_Piggybank_1</button><button class="plink" data-pid="12_Class_34">12.7 Class_Piggybank_2</button><button class="plink" data-pid="12_Class_35">12.8 Class_Roman_Numerals</button></div><div class="practice"><span>โจทย์ฝึก</span><button class="plink" data-pid="12.1">12.1 คลาส Vec2</button><button class="plink" data-pid="12.2">12.2 คลาส Account</button><button class="plink" data-pid="12.3">12.3 คลาส Time</button><button class="plink" data-pid="12.4">12.4 คลาส Fraction</button><button class="plink" data-pid="12.5">12.5 คลาส Student</button></div></div>
-<div class="pager"><a href="#" data-ch="11">← บทที่ 11 NumPy</a></div>
+<div class="pager"><a href="#ch11" data-ch="11">← บทที่ 11 NumPy</a></div>
 </article>
   </div>
 </main>
@@ -1498,6 +1506,11 @@ const hadPractice = Object.keys(store.best || {}).concat(Object.keys(store.code 
 let pset = (store.set === 'practice' || store.set === 'prof') ? store.set : (hadPractice ? 'practice' : 'prof');
 const inSet = s => PROBLEMS.filter(p => p.set === s);
 function examActive(){ return store.exam && !store.exam.done; }
+function draftCode(){ return examActive() ? (store.exam.code ||= {}) : store.code; }
+if (examActive() && !store.exam.code) {
+  store.exam.code = Object.fromEntries(store.exam.ids.filter(id => Object.hasOwn(store.code, id)).map(id => [id, store.code[id]]));
+  save();
+}
 function bestOf(id){ return examActive() ? store.exam.scores[id] : store.best[id]; }
 function chipFor(id){
   const b = bestOf(id);
@@ -1535,7 +1548,7 @@ function probBtn(p, label){
 
 function openProblem(id){
   if (busy) return;
-  if (cur) { store.code[cur.id] = $('code').value; save(); }
+  if (cur) { draftCode()[cur.id] = $('code').value; save(); }
   const p = byId(id) || inSet(pset)[0]; cur = p;
   if (p.set !== pset && !examActive()) { pset = p.set; store.set = pset; save(); }
   const samples = p.tests.slice(0, 2).map((t, i) =>
@@ -1547,7 +1560,7 @@ function openProblem(id){
     '<div class="samples">' + samples + '</div>' +
     (examActive() || !ANSWERS[p.id] ? '' : '<div class="ahead"><a class="plink" href="#answers" id="seeans">ดูเฉลยและคำอธิบายข้อนี้</a></div>');
   if ($('seeans')) $('seeans').onclick = () => { acur = p.id; };
-  $('code').value = store.code[p.id] !== undefined ? store.code[p.id] : p.tmpl;
+  $('code').value = draftCode()[p.id] !== undefined ? draftCode()[p.id] : p.tmpl;
   $('stdin').value = p.tests[0].in;
   $('stdout').textContent = '';
   $('result').hidden = true;
@@ -1590,7 +1603,7 @@ function renderResult(p, res, finished){
 async function submit(){
   if (busy || !cur) return;
   const p = cur, code = $('code').value;
-  store.code[p.id] = code; save();
+  draftCode()[p.id] = code; save();
   setBusy(true);
   const res = []; renderResult(p, res, false);
   for (let i = 0; i < p.tests.length; i++) {
@@ -1601,12 +1614,12 @@ async function submit(){
   }
   const score = renderResult(p, res, true);
   if (examActive() && store.exam.ids.indexOf(p.id) >= 0) store.exam.scores[p.id] = Math.max(store.exam.scores[p.id] || 0, score);
-  store.best[p.id] = Math.max(store.best[p.id] || 0, score);
+  if (!examActive()) store.best[p.id] = Math.max(store.best[p.id] || 0, score);
   save(); setBusy(false); renderList(); tickExam();
 }
 async function runOnce(){
   if (busy || !cur) return;
-  store.code[cur.id] = $('code').value; save();
+  draftCode()[cur.id] = $('code').value; save();
   setBusy(true); $('stdout').textContent = 'กำลังรัน…';
   const r = await Engine.run($('code').value, $('stdin').value, cur.files);
   let h = esc(r.out);
@@ -1620,8 +1633,7 @@ function startExam(){
   if (busy) return;
   const groups = [[0,1,2,3],[4,5],[6,7],[8,9],[10,11,12]];
   const ids = groups.map(g => { const c = inSet(pset).filter(p => g.indexOf(p.ch) >= 0); return c[Math.floor(Math.random() * c.length)].id; });
-  store.exam = {ids, end: Date.now() + 90 * 60000, scores: {}, done: false};
-  ids.forEach(id => { delete store.code[id]; });
+  store.exam = {ids, end: Date.now() + 90 * 60000, scores: {}, code: {}, done: false};
   save(); $('examresult').hidden = true; cur = null; openProblem(ids[0]); tickExam();
 }
 function endExam(){
@@ -1632,6 +1644,9 @@ function endExam(){
     rows += '<tr><td class="n">ข้อ ' + (i + 1) + '</td><td>' + esc(byId(id).no) + ' ' + esc(byId(id).title) + '</td><td class="n">' + s + '</td></tr>'; });
   $('examresult').innerHTML = '<div class="verdict"><h2>ผลสอบจำลอง</h2><span class="score">' + total + ' / ' + ex.ids.length * 100 + '</span></div>' +
     '<div class="tablewrap"><table><thead><tr><th>ข้อ</th><th>โจทย์</th><th>คะแนน</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  const last = cur;
+  cur = null;
+  if (last) openProblem(last.id);
   $('examresult').hidden = false; tickExam(); renderList();
   $('examresult').scrollIntoView({block: 'start'});
 }
@@ -1651,20 +1666,20 @@ setInterval(tickExam, 1000);
 $('code').addEventListener('keydown', e => {
   const t = e.target, s = t.selectionStart, en = t.selectionEnd, v = t.value;
   if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
-    e.preventDefault(); t.setRangeText('    ', s, en, 'end');
+    e.preventDefault(); t.setRangeText('    ', s, en, 'end'); t.dispatchEvent(new Event('input', {bubbles:true}));
   } else if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();
     const ls = v.lastIndexOf('\n', s - 1) + 1, line = v.slice(ls, s);
     let ind = line.match(/^[ \t]*/)[0];
     if (/:\s*(#.*)?$/.test(line)) ind += '    ';
-    t.setRangeText('\n' + ind, s, en, 'end');
+    t.setRangeText('\n' + ind, s, en, 'end'); t.dispatchEvent(new Event('input', {bubbles:true}));
   } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); submit(); }
 });
-$('code').addEventListener('input', () => { if (cur) { store.code[cur.id] = $('code').value; save(); } });
+$('code').addEventListener('input', () => { if (cur) { draftCode()[cur.id] = $('code').value; save(); } });
 $('submit').onclick = submit;
 $('run').onclick = runOnce;
 $('endexam').onclick = endExam;
-$('reset').onclick = () => { if (cur && !busy) { $('code').value = cur.tmpl; store.code[cur.id] = cur.tmpl; save(); $('code').focus(); } };
+$('reset').onclick = () => { if (cur && !busy) { $('code').value = cur.tmpl; draftCode()[cur.id] = cur.tmpl; save(); $('code').focus(); } };
 
 /* ---------- views ---------- */
 function route(){
@@ -1673,6 +1688,12 @@ function route(){
     $('view-' + k).hidden = v !== k;
     $('tab-' + k).setAttribute('aria-current', v === k ? 'page' : 'false');
   });
+  if (v === 'lessons') {
+    const anchor = location.hash.slice(1);
+    const target = /^ch(?:[0-9]|1[0-2])(?:s\d+)?$/.test(anchor) ? $(anchor) : null;
+    const chapter = target?.closest('article.lesson');
+    showCh(chapter ? chapter.id.slice(2) : store.lch, target);
+  }
   if (v === 'grader' && !cur) openProblem(examActive() ? store.exam.ids[0] : inSet(pset)[0].id);
   if (v === 'answers') openAnswer(acur || (cur && !examActive() ? cur.id : inSet(pset)[0].id));
 }
@@ -1708,21 +1729,32 @@ function openAnswer(id){
   if (cb) cb.onclick = () => navigator.clipboard.writeText(a.code).then(() => { $('copied').textContent = 'คัดลอกแล้ว'; }, () => { $('copied').textContent = 'คัดลอกไม่ได้ ให้เลือกข้อความเอง'; });
 }
 window.addEventListener('hashchange', route);
-function showCh(n, sec){
-  n = Math.max(0, Math.min(12, +n || 0));
+function showCh(n, target){
+  n = Math.max(0, Math.min(12, Math.trunc(+n) || 0));
   document.querySelectorAll('article.lesson').forEach(a => a.hidden = a.id !== 'ch' + n);
-  document.querySelectorAll('#view-lessons .rail a[data-ch]').forEach(a => a.setAttribute('aria-current', a.dataset.ch == n ? 'true' : 'false'));
+  document.querySelectorAll('#view-lessons .rail a[data-ch]').forEach(a => {
+    if (+a.dataset.ch === n) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+  });
+  $('lesson-select').value = String(n);
   store.lch = n; save();
-  const t = sec ? $(sec) : $('ch' + n);
-  if (sec) t.scrollIntoView({block: 'start'}); else window.scrollTo(0, 0);
+  if (target?.classList.contains('lsec')) target.scrollIntoView({block:'start'});
+  else window.scrollTo(0, 0);
 }
-document.querySelectorAll('#view-lessons a[data-ch]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); showCh(a.dataset.ch); }));
-document.querySelectorAll('.toc a[data-sec]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); $(a.dataset.sec).scrollIntoView({block: 'start'}); }));
+const lessonSelect = $('lesson-select');
+document.querySelectorAll('#view-lessons .rail a[data-ch]').forEach(a => {
+  lessonSelect.add(new Option(a.textContent.trim(), a.dataset.ch));
+});
+$('lesson-picker').hidden = false;
+lessonSelect.addEventListener('change', () => { location.hash = 'ch' + lessonSelect.value; });
+const topbar = document.querySelector('.bar');
+const setStickyOffset = () => document.documentElement.style.setProperty('--sticky-offset', Math.ceil(topbar.getBoundingClientRect().height + 8) + 'px');
+setStickyOffset();
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(setStickyOffset).observe(topbar);
 document.querySelectorAll('.plink').forEach(b => b.addEventListener('click', () => {
   if (examActive()) { location.hash = '#grader'; return; }
   openProblem(b.dataset.pid); location.hash = '#grader'; window.scrollTo(0, 0);
 }));
-showCh(store.lch || 0);
 route(); tickExam(); Engine.boot();
 </script>
 </body>
