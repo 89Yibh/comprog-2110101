@@ -1277,6 +1277,13 @@ function save(){ try { localStorage.setItem('cp101', JSON.stringify(store)); } c
     store.exam.ids = store.exam.ids.map(id => M[id] || id);
     const sc = {}; Object.keys(store.exam.scores).forEach(id => { sc[M[id] || id] = store.exam.scores[id]; }); store.exam.scores = sc;
   }
+  if (store.exam && !store.exam.done && !store.exam.code) {
+    store.exam.code = {};
+    store.exam.ids.forEach(id => {
+      if (Object.prototype.hasOwnProperty.call(store.code, id)) store.exam.code[id] = store.code[id];
+    });
+    moved = true;
+  }
   if (moved) save();
 })();
 
@@ -1497,6 +1504,7 @@ const hadPractice = Object.keys(store.best || {}).concat(Object.keys(store.code 
 let pset = (store.set === 'practice' || store.set === 'prof') ? store.set : (hadPractice ? 'practice' : 'prof');
 const inSet = s => PROBLEMS.filter(p => p.set === s);
 function examActive(){ return store.exam && !store.exam.done; }
+function draftCode(){ return examActive() ? store.exam.code : store.code; }
 function bestOf(id){ return examActive() ? store.exam.scores[id] : store.best[id]; }
 function chipFor(id){
   const b = bestOf(id);
@@ -1534,7 +1542,7 @@ function probBtn(p, label){
 
 function openProblem(id){
   if (busy) return;
-  if (cur) { store.code[cur.id] = $('code').value; save(); }
+  if (cur) { draftCode()[cur.id] = $('code').value; save(); }
   const p = byId(id) || inSet(pset)[0]; cur = p;
   if (p.set !== pset && !examActive()) { pset = p.set; store.set = pset; save(); }
   const samples = p.tests.slice(0, 2).map((t, i) =>
@@ -1546,7 +1554,7 @@ function openProblem(id){
     '<div class="samples">' + samples + '</div>' +
     (examActive() || !ANSWERS[p.id] ? '' : '<div class="ahead"><a class="plink" href="#answers" id="seeans">ดูเฉลยและคำอธิบายข้อนี้</a></div>');
   if ($('seeans')) $('seeans').onclick = () => { acur = p.id; };
-  $('code').value = store.code[p.id] !== undefined ? store.code[p.id] : p.tmpl;
+  $('code').value = draftCode()[p.id] !== undefined ? draftCode()[p.id] : p.tmpl;
   $('stdin').value = p.tests[0].in;
   $('stdout').textContent = '';
   $('result').hidden = true;
@@ -1589,7 +1597,7 @@ function renderResult(p, res, finished){
 async function submit(){
   if (busy || !cur) return;
   const p = cur, code = $('code').value;
-  store.code[p.id] = code; save();
+  draftCode()[p.id] = code; save();
   setBusy(true);
   const res = []; renderResult(p, res, false);
   for (let i = 0; i < p.tests.length; i++) {
@@ -1600,12 +1608,12 @@ async function submit(){
   }
   const score = renderResult(p, res, true);
   if (examActive() && store.exam.ids.indexOf(p.id) >= 0) store.exam.scores[p.id] = Math.max(store.exam.scores[p.id] || 0, score);
-  store.best[p.id] = Math.max(store.best[p.id] || 0, score);
+  if (!examActive()) store.best[p.id] = Math.max(store.best[p.id] || 0, score);
   save(); setBusy(false); renderList(); tickExam();
 }
 async function runOnce(){
   if (busy || !cur) return;
-  store.code[cur.id] = $('code').value; save();
+  draftCode()[cur.id] = $('code').value; save();
   setBusy(true); $('stdout').textContent = 'กำลังรัน…';
   const r = await Engine.run($('code').value, $('stdin').value, cur.files);
   let h = esc(r.out);
@@ -1616,21 +1624,24 @@ async function runOnce(){
 
 
 function startExam(){
-  if (busy) return;
+  if (busy || examActive()) return;
+  if (cur) { store.code[cur.id] = $('code').value; save(); }
   const groups = [[0,1,2,3],[4,5],[6,7],[8,9],[10,11,12]];
   const ids = groups.map(g => { const c = inSet(pset).filter(p => g.indexOf(p.ch) >= 0); return c[Math.floor(Math.random() * c.length)].id; });
-  store.exam = {ids, end: Date.now() + 90 * 60000, scores: {}, done: false};
-  ids.forEach(id => { delete store.code[id]; });
+  store.exam = {ids, end: Date.now() + 90 * 60000, scores: {}, code: {}, done: false};
   save(); $('examresult').hidden = true; cur = null; openProblem(ids[0]); tickExam();
 }
 function endExam(){
   if (!examActive() || busy) return;
+  if (cur) draftCode()[cur.id] = $('code').value;
   const ex = store.exam; ex.done = true; save();
   let total = 0, rows = '';
   ex.ids.forEach((id, i) => { const s = ex.scores[id] || 0; total += s;
     rows += '<tr><td class="n">ข้อ ' + (i + 1) + '</td><td>' + esc(byId(id).no) + ' ' + esc(byId(id).title) + '</td><td class="n">' + s + '</td></tr>'; });
   $('examresult').innerHTML = '<div class="verdict"><h2>ผลสอบจำลอง</h2><span class="score">' + total + ' / ' + ex.ids.length * 100 + '</span></div>' +
     '<div class="tablewrap"><table><thead><tr><th>ข้อ</th><th>โจทย์</th><th>คะแนน</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  const last = cur; cur = null;
+  if (last) openProblem(last.id);
   $('examresult').hidden = false; tickExam(); renderList();
   $('examresult').scrollIntoView({block: 'start'});
 }
@@ -1650,20 +1661,20 @@ setInterval(tickExam, 1000);
 $('code').addEventListener('keydown', e => {
   const t = e.target, s = t.selectionStart, en = t.selectionEnd, v = t.value;
   if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
-    e.preventDefault(); t.setRangeText('    ', s, en, 'end');
+    e.preventDefault(); t.setRangeText('    ', s, en, 'end'); t.dispatchEvent(new Event('input', {bubbles:true}));
   } else if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();
     const ls = v.lastIndexOf('\n', s - 1) + 1, line = v.slice(ls, s);
     let ind = line.match(/^[ \t]*/)[0];
     if (/:\s*(#.*)?$/.test(line)) ind += '    ';
-    t.setRangeText('\n' + ind, s, en, 'end');
+    t.setRangeText('\n' + ind, s, en, 'end'); t.dispatchEvent(new Event('input', {bubbles:true}));
   } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); submit(); }
 });
-$('code').addEventListener('input', () => { if (cur) { store.code[cur.id] = $('code').value; save(); } });
+$('code').addEventListener('input', () => { if (cur) { draftCode()[cur.id] = $('code').value; save(); } });
 $('submit').onclick = submit;
 $('run').onclick = runOnce;
 $('endexam').onclick = endExam;
-$('reset').onclick = () => { if (cur && !busy) { $('code').value = cur.tmpl; store.code[cur.id] = cur.tmpl; save(); $('code').focus(); } };
+$('reset').onclick = () => { if (cur && !busy) { $('code').value = cur.tmpl; draftCode()[cur.id] = cur.tmpl; save(); $('code').focus(); } };
 
 
 function route(){
