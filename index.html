@@ -1218,8 +1218,12 @@ print(c1.items, c2.items, c1.total({"pen": 10}))</code></pre><div class="xio iou
 </main>
 
 <main class="shell" id="view-grader" hidden>
-  <nav class="rail" aria-label="โจทย์" id="plist"></nav>
-  <div>
+  <div class="card" id="grader-lock" role="status" style="grid-column:1/-1" hidden>
+    <p id="grader-lock-text"></p><button class="btn" id="grader-retry">ตรวจสอบอีกครั้ง</button>
+  </div>
+  <nav class="rail" aria-label="โจทย์" id="plist" hidden></nav>
+  <div id="grader-content" hidden>
+    <p class="note" id="save-warning" role="alert" hidden>บันทึกโค้ดไม่สำเร็จ กรุณาคัดลอกโค้ดไว้ก่อนปิดหรือรีเฟรชหน้า</p>
     <div class="exam" id="exambar" hidden>
       <span>สอบจำลอง</span><span class="clock" id="clock">90:00</span>
       <span class="grow" id="examscore"></span>
@@ -1262,18 +1266,20 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
 
-let store = {code:{}, best:{}, exam:null};
-try { const s = JSON.parse(localStorage.getItem('cp101') || 'null'); if (s) store = Object.assign(store, s); } catch (e) {}
-function save(){ try { localStorage.setItem('cp101', JSON.stringify(store)); } catch (e) {} }
+const STORE_KEY = 'cp101:v2', CHAPTER_KEY = 'cp101:chapter';
+let ownsGrader = false, requestingGrader = false, releaseGrader = null, pendingProblem = null;
+function readStore(){
+  let store = {code:{}, best:{}, exam:null};
+  try {
+    const saved = localStorage.getItem(STORE_KEY) ?? localStorage.getItem('cp101');
+    const s = JSON.parse(saved || 'null'); if (s) store = Object.assign(store, s);
+  } catch (e) {}
 
-(function(){
   const M = {"P01": "1.1", "P02": "1.2", "P03": "2.1", "P04": "2.2", "P05": "3.1", "P06": "3.2", "P07": "4.1", "P08": "4.2", "P09": "5.1", "P10": "5.2", "P11": "6.1", "P12": "6.2", "P13": "7.1", "P14": "7.2", "P15": "8.1", "P16": "8.2", "P17": "9.1", "P18": "9.2", "P19": "10.1", "P20": "10.2", "P21": "11.1", "P22": "12.1", "P23": "12.2"};
-  let moved = false;
   ['code', 'best'].forEach(k => Object.keys(store[k] || {}).forEach(id => {
-    if (M[id]) { if (store[k][M[id]] === undefined) store[k][M[id]] = store[k][id]; delete store[k][id]; moved = true; }
+    if (M[id]) { if (store[k][M[id]] === undefined) store[k][M[id]] = store[k][id]; delete store[k][id]; }
   }));
   if (store.exam) {
-    if (store.exam.ids.some(id => M[id])) moved = true;
     store.exam.ids = store.exam.ids.map(id => M[id] || id);
     const sc = {}; Object.keys(store.exam.scores).forEach(id => { sc[M[id] || id] = store.exam.scores[id]; }); store.exam.scores = sc;
   }
@@ -1282,10 +1288,19 @@ function save(){ try { localStorage.setItem('cp101', JSON.stringify(store)); } c
     store.exam.ids.forEach(id => {
       if (Object.prototype.hasOwnProperty.call(store.code, id)) store.exam.code[id] = store.code[id];
     });
-    moved = true;
+   
   }
-  if (moved) save();
-})();
+  return store;
+}
+let store = readStore();
+function save(){
+  if (!ownsGrader) return;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); $('save-warning').hidden = true; }
+  catch (e) { $('save-warning').hidden = false; }
+}
+function readChapter(){
+  try { return localStorage.getItem(CHAPTER_KEY) ?? store.lch ?? 0; } catch (e) { return store.lch || 0; }
+}
 
 
 
@@ -1500,8 +1515,11 @@ let cur = null, busy = false;
 const byId = id => PROBLEMS.find(p => p.id === id);
 const SETS = {prof: 'โจทย์อาจารย์', practice: 'ชุดฝึกเพิ่มเติม'};
 
-const hadPractice = Object.keys(store.best || {}).concat(Object.keys(store.code || {})).some(id => /^\d+\.\d+$/.test(id));
-let pset = (store.set === 'practice' || store.set === 'prof') ? store.set : (hadPractice ? 'practice' : 'prof');
+function defaultSet(){
+  const hadPractice = Object.keys(store.best || {}).concat(Object.keys(store.code || {})).some(id => /^\d+\.\d+$/.test(id));
+  return (store.set === 'practice' || store.set === 'prof') ? store.set : (hadPractice ? 'practice' : 'prof');
+}
+let pset = defaultSet();
 const inSet = s => PROBLEMS.filter(p => p.set === s);
 function examActive(){ return store.exam && !store.exam.done; }
 function draftCode(){ return examActive() ? store.exam.code : store.code; }
@@ -1541,7 +1559,7 @@ function probBtn(p, label){
 }
 
 function openProblem(id){
-  if (busy) return;
+  if (!ownsGrader || busy) return;
   if (cur) { draftCode()[cur.id] = $('code').value; save(); }
   const p = byId(id) || inSet(pset)[0]; cur = p;
   if (p.set !== pset && !examActive()) { pset = p.set; store.set = pset; save(); }
@@ -1565,6 +1583,7 @@ function setBusy(b){
   busy = b;
   ['submit', 'run', 'reset'].forEach(i => { $(i).disabled = b; });
   $('submit').textContent = b ? 'กำลังตรวจ…' : 'ส่งตรวจ';
+  if (!b && location.hash !== '#grader') leaveGrader();
 }
 function vstr(res, total){
   let h = '[';
@@ -1595,7 +1614,7 @@ function renderResult(p, res, finished){
   return score;
 }
 async function submit(){
-  if (busy || !cur) return;
+  if (!ownsGrader || busy || !cur) return;
   const p = cur, code = $('code').value;
   draftCode()[p.id] = code; save();
   setBusy(true);
@@ -1612,7 +1631,7 @@ async function submit(){
   save(); setBusy(false); renderList(); tickExam();
 }
 async function runOnce(){
-  if (busy || !cur) return;
+  if (!ownsGrader || busy || !cur) return;
   draftCode()[cur.id] = $('code').value; save();
   setBusy(true); $('stdout').textContent = 'กำลังรัน…';
   const r = await Engine.run($('code').value, $('stdin').value, cur.files);
@@ -1624,7 +1643,7 @@ async function runOnce(){
 
 
 function startExam(){
-  if (busy || examActive()) return;
+  if (!ownsGrader || busy || examActive()) return;
   if (cur) { store.code[cur.id] = $('code').value; save(); }
   const groups = [[0,1,2,3],[4,5],[6,7],[8,9],[10,11,12]];
   const ids = groups.map(g => { const c = inSet(pset).filter(p => g.indexOf(p.ch) >= 0); return c[Math.floor(Math.random() * c.length)].id; });
@@ -1632,7 +1651,7 @@ function startExam(){
   save(); $('examresult').hidden = true; cur = null; openProblem(ids[0]); tickExam();
 }
 function endExam(){
-  if (!examActive() || busy) return;
+  if (!ownsGrader || !examActive() || busy) return;
   if (cur) draftCode()[cur.id] = $('code').value;
   const ex = store.exam; ex.done = true; save();
   let total = 0, rows = '';
@@ -1646,7 +1665,7 @@ function endExam(){
   $('examresult').scrollIntoView({block: 'start'});
 }
 function tickExam(){
-  const on = examActive(); $('exambar').hidden = !on;
+  const on = ownsGrader && examActive(); $('exambar').hidden = !on;
   if (!on) return;
   const left = Math.max(0, store.exam.end - Date.now());
   const m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
@@ -1670,20 +1689,76 @@ $('code').addEventListener('keydown', e => {
     t.setRangeText('\n' + ind, s, en, 'end'); t.dispatchEvent(new Event('input', {bubbles:true}));
   } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); submit(); }
 });
-$('code').addEventListener('input', () => { if (cur) { draftCode()[cur.id] = $('code').value; save(); } });
+$('code').addEventListener('input', () => { if (ownsGrader && cur) { draftCode()[cur.id] = $('code').value; save(); } });
 $('submit').onclick = submit;
 $('run').onclick = runOnce;
 $('endexam').onclick = endExam;
-$('reset').onclick = () => { if (cur && !busy) { $('code').value = cur.tmpl; draftCode()[cur.id] = cur.tmpl; save(); $('code').focus(); } };
+$('reset').onclick = () => { if (ownsGrader && cur && !busy) { $('code').value = cur.tmpl; draftCode()[cur.id] = cur.tmpl; save(); $('code').focus(); } };
 
 
+function showGraderLock(message){
+  $('grader-lock-text').textContent = message;
+  $('grader-lock').hidden = false; $('plist').hidden = true; $('grader-content').hidden = true;
+}
+function leaveGrader(){
+  if (!ownsGrader || busy) return;
+  if (cur) { draftCode()[cur.id] = $('code').value; save(); }
+  ownsGrader = false; cur = null;
+  if (releaseGrader) releaseGrader();
+  releaseGrader = null;
+}
+function enterGrader(){
+  if (ownsGrader) {
+    $('grader-lock').hidden = true; $('plist').hidden = false; $('grader-content').hidden = false;
+    if (!busy && pendingProblem && !examActive()) { openProblem(pendingProblem); pendingProblem = null; }
+    return;
+  }
+  if (requestingGrader) return;
+  showGraderLock('กำลังตรวจสอบแท็บที่ใช้งาน Grader…');
+  if (!navigator.locks) {
+    showGraderLock('เบราว์เซอร์นี้ไม่รองรับการล็อกแท็บเพื่อป้องกันข้อมูลหาย กรุณาเปิด Grader ในเบราว์เซอร์รุ่นใหม่');
+    return;
+  }
+  requestingGrader = true;
+  navigator.locks.request('cp101:grader', {ifAvailable:true}, async lock => {
+    requestingGrader = false;
+    if (location.hash !== '#grader') return;
+    if (!lock) {
+      showGraderLock('Grader เปิดอยู่ในอีกแท็บหนึ่ง เพื่อป้องกันโค้ดหรือคะแนนหาย ให้กลับไปแท็บนั้น หรือออกจากหน้า Grader ในแท็บนั้นแล้วกดตรวจสอบอีกครั้ง');
+      return;
+    }
+    ownsGrader = true;
+    store = readStore(); pset = defaultSet(); cur = null;
+    save();
+    $('grader-lock').hidden = true; $('plist').hidden = false; $('grader-content').hidden = false;
+    $('examresult').hidden = true;
+    const selected = examActive() ? store.exam.ids[0] : pendingProblem || inSet(pset)[0].id;
+    pendingProblem = null;
+    await new Promise(resolve => {
+      releaseGrader = resolve;
+      openProblem(selected); tickExam();
+    });
+  }).catch(() => {
+    requestingGrader = false; ownsGrader = false; releaseGrader = null;
+    if (location.hash === '#grader') showGraderLock('เปิด Grader ไม่สำเร็จ กรุณาตรวจสอบอีกครั้ง');
+  });
+}
+$('grader-retry').onclick = enterGrader;
+function goProblem(id){
+  pendingProblem = id;
+  if (location.hash === '#grader') enterGrader();
+  else location.hash = '#grader';
+  window.scrollTo(0,0);
+}
 function route(){
   const v = location.hash === '#grader' ? 'grader' : location.hash === '#answers' ? 'answers' : 'lessons';
+  if (v !== 'grader') leaveGrader();
+  if (!ownsGrader) { store = readStore(); pset = defaultSet(); }
   ['grader', 'lessons', 'answers'].forEach(k => {
     $('view-' + k).hidden = v !== k;
     $('tab-' + k).setAttribute('aria-current', v === k ? 'page' : 'false');
   });
-  if (v === 'grader' && !cur) openProblem(examActive() ? store.exam.ids[0] : inSet(pset)[0].id);
+  if (v === 'grader') enterGrader();
   if (v === 'answers') openAnswer(acur || (cur && !examActive() ? cur.id : inSet(pset)[0].id));
 }
 
@@ -1713,7 +1788,7 @@ function openAnswer(id){
          '<p class="hint">โค้ดนี้ผ่าน test case ทั้ง ' + p.tests.length + ' case ของข้อนี้</p></div>'
        : '<p class="expl">ข้อนี้ยังไม่มีเฉลย</p>') +
     '<div class="ahead"><button class="btn primary" id="tryit">ไปทำข้อนี้ใน Grader</button></div>';
-  $('tryit').onclick = () => { openProblem(p.id); location.hash = '#grader'; window.scrollTo(0, 0); };
+  $('tryit').onclick = () => goProblem(p.id);
   const cb = $('copyans');
   if (cb) cb.onclick = () => navigator.clipboard.writeText(a.code).then(() => { $('copied').textContent = 'คัดลอกแล้ว'; }, () => { $('copied').textContent = 'คัดลอกไม่ได้ ให้เลือกข้อความเอง'; });
 }
@@ -1722,17 +1797,23 @@ function showCh(n, sec){
   n = Math.max(0, Math.min(12, +n || 0));
   document.querySelectorAll('article.lesson').forEach(a => a.hidden = a.id !== 'ch' + n);
   document.querySelectorAll('#view-lessons .rail a[data-ch]').forEach(a => a.setAttribute('aria-current', a.dataset.ch == n ? 'true' : 'false'));
-  store.lch = n; save();
+  try { localStorage.setItem(CHAPTER_KEY,String(n)); } catch (e) {}
   const t = sec ? $(sec) : $('ch' + n);
   if (sec) t.scrollIntoView({block: 'start'}); else window.scrollTo(0, 0);
 }
 document.querySelectorAll('#view-lessons a[data-ch]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); showCh(a.dataset.ch); }));
 document.querySelectorAll('.toc a[data-sec]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); $(a.dataset.sec).scrollIntoView({block: 'start'}); }));
 document.querySelectorAll('.plink').forEach(b => b.addEventListener('click', () => {
-  if (examActive()) { location.hash = '#grader'; return; }
-  openProblem(b.dataset.pid); location.hash = '#grader'; window.scrollTo(0, 0);
+  goProblem(b.dataset.pid);
 }));
-showCh(store.lch || 0);
+window.addEventListener('storage', e => {
+  if (e.key !== STORE_KEY || ownsGrader) return;
+  store = readStore(); pset = defaultSet();
+  if (location.hash === '#answers') openAnswer(acur || inSet(pset)[0].id);
+});
+window.addEventListener('pagehide', () => { if (!busy) leaveGrader(); });
+window.addEventListener('pageshow', e => { if (e.persisted) route(); });
+showCh(readChapter());
 route(); tickExam(); Engine.boot();
 </script>
 </body>
